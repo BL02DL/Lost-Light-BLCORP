@@ -38,9 +38,13 @@ public sealed class VenatorActionSystem : EntitySystem
         var grenade = Spawn("VenatorConsecratingGrenade", Transform(args.Performer).Coordinates);
         if (Transform(args.Action.Owner).ParentUid is { } weapon &&
             TryComp<VenatorComponent>(weapon, out var venator) &&
-            venator.UnlockedUpgrades.Contains(VenatorUpgrade.ConsecratingBlast) &&
             TryComp<VenatorGrenadeComponent>(grenade, out var grenadeComp))
-            grenadeComp.Intensity += 10f;
+        {
+            if (venator.UnlockedUpgrades.Contains(VenatorUpgrade.ConsecratingBlast))
+                grenadeComp.Intensity += 10f;
+
+            grenadeComp.Lingering = venator.UnlockedUpgrades.Contains(VenatorUpgrade.LingeringConsecration);
+        }
 
         _throwing.TryThrow(grenade, args.Target, baseThrowSpeed: 12f, user: args.Performer, pushbackRatio: 0f);
     }

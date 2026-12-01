@@ -182,7 +182,6 @@ public sealed class VenatorSystem : EntitySystem
 
     public static TimeSpan GetCooldown(VenatorAbility ability, int upgradeLevel)
     {
-        var reduction = Math.Clamp(upgradeLevel, 0, 3) * 0.05;
         var seconds = ability switch
         {
             VenatorAbility.ConsecratingGrenade => 18d,
@@ -192,7 +191,7 @@ public sealed class VenatorSystem : EntitySystem
             _ => 0d,
         };
 
-        return TimeSpan.FromSeconds(seconds * (1d - reduction));
+        return TimeSpan.FromSeconds(seconds);
     }
 
     public static int GetMaxCharges(VenatorAbility ability, int upgradeLevel)

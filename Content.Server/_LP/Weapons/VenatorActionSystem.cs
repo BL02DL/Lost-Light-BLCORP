@@ -19,6 +19,7 @@ using Content.Server.Hands.Systems;
 using Content.Shared.Hands.Components;
 using Robust.Shared.Timing;
 using Robust.Shared.Map;
+using Robust.Shared.Physics.Events;
 using System.Linq;
 using System.Numerics;
 
@@ -44,6 +45,7 @@ public sealed partial class VenatorActionSystem : EntitySystem
         SubscribeLocalEvent<VenatorGutshotActionEvent>(OnGutshot);
         SubscribeLocalEvent<VenatorGutshotShotgunComponent, AmmoShotEvent>(OnGutshotShot);
         SubscribeLocalEvent<VenatorGutshotPelletComponent, ProjectileHitEvent>(OnGutshotPelletHit);
+        SubscribeLocalEvent<VenatorGutshotHitCooldownComponent, StartCollideEvent>(OnGutshotWallCollision);
         SubscribeLocalEvent<VenatorIraDominiActionEvent>(OnIraDomini);
         SubscribeLocalEvent<VenatorUpgradeMenuActionEvent>(OnUpgradeMenu);
         SubscribeLocalEvent<VenatorComponent, VenatorUpgradePurchaseMessage>(OnUpgradePurchase);
@@ -196,16 +198,29 @@ public sealed partial class VenatorActionSystem : EntitySystem
             hitControl.KnockbackReadyAt = _timing.CurTime + TimeSpan.FromSeconds(0.4);
         }
 
-        // A close-range blast briefly staggers a hit target; Wall Pin greatly
-        // extends the stun. Only the first pellet in a shell applies the stagger.
+        // A close-range blast briefly staggers a hit target. Only the first
+        // pellet in a shell applies the baseline stagger.
         if (_timing.CurTime >= hitControl.StunReadyAt)
         {
-            var stunDuration = venator.UnlockedUpgrades.Contains(VenatorUpgrade.WallPin)
-                ? TimeSpan.FromSeconds(1.0)
-                : TimeSpan.FromSeconds(0.35);
+            var stunDuration = TimeSpan.FromSeconds(0.35);
             _stun.TryAddStunDuration(args.Target, stunDuration);
             hitControl.StunReadyAt = _timing.CurTime + stunDuration;
         }
+
+        // Wall Pin arms a short collision window. The extended stun is applied
+        // only if the knockback actually drives the target into an anchored wall.
+        if (venator.UnlockedUpgrades.Contains(VenatorUpgrade.WallPin))
+            hitControl.WallPinExpiresAt = _timing.CurTime + TimeSpan.FromSeconds(0.75);
+    }
+
+    private void OnGutshotWallCollision(Entity<VenatorGutshotHitCooldownComponent> ent, ref StartCollideEvent args)
+    {
+        if (_timing.CurTime > ent.Comp.WallPinExpiresAt ||
+            !Transform(args.OtherEntity).Anchored)
+            return;
+
+        _stun.TryAddStunDuration(ent.Owner, TimeSpan.FromSeconds(1));
+        ent.Comp.WallPinExpiresAt = TimeSpan.Zero;
     }
 
     private void OnIraDomini(VenatorIraDominiActionEvent args)

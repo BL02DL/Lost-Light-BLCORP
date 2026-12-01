@@ -33,7 +33,7 @@ public sealed class VenatorSystem : EntitySystem
                 ref venator.GutshotReadyAt, GetMaxCharges(VenatorAbility.Gutshot, venator.UpgradeLevel),
                 GetCooldown(VenatorAbility.Gutshot, venator.UpgradeLevel), now);
             var trapMaximum = GetMaxCharges(VenatorAbility.HexLinedSnapTrap, venator.UpgradeLevel) +
-                              (venator.UnlockedUpgrades.Contains(VenatorUpgrade.SnapTrapCapacity) ? 1 : 0);
+                (venator.UnlockedUpgrades.Contains(VenatorUpgrade.SnapTrapCapacity) ? 1 : 0);
             changed |= RegenerateCharge(ref venator.SnapTrapCharges,
                 ref venator.SnapTrapReadyAt, trapMaximum,
                 GetCooldown(VenatorAbility.HexLinedSnapTrap, venator.UpgradeLevel), now);

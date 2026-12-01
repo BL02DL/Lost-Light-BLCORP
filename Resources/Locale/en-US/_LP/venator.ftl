@@ -22,3 +22,9 @@ venator-upgrade-blessedreload = Blessed Reload
 venator-upgrade-snaptrapcapacity = Snap Trap Capacity
 venator-upgrade-iradominiexecution = Ira Domini Execution
 venator-examine-progression = Venator progression — rank: { $rank }/3; good deeds: { $deeds }/15; upgrade points: { $points }
+
+venator-upgrade-menu = Venator upgrades
+venator-upgrade-menu-desc = Open the Venator blessing and upgrade tree.
+venator-upgrade-menu-status = Rank: { $rank }/3 | Good deeds: { $deeds } | Points: { $points }
+venator-upgrade-entry = { $upgrade } (requires rank { $rank })
+venator-upgrade-owned = { $upgrade } — unlocked

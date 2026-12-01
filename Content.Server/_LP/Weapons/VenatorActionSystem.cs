@@ -12,6 +12,7 @@ using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Projectiles;
 using Content.Shared.Mobs.Components;
+using Content.Shared.Mobs;
 using Content.Shared.Stunnable;
 using Content.Shared.Throwing;
 using Content.Server.Weapons.Ranged.Systems;
@@ -167,7 +168,8 @@ public sealed partial class VenatorActionSystem : EntitySystem
 
     private void OnGutshotPelletHit(Entity<VenatorGutshotPelletComponent> ent, ref ProjectileHitEvent args)
     {
-        if (!HasComp<MobStateComponent>(args.Target) ||
+        if (!TryComp<MobStateComponent>(args.Target, out var targetMob) ||
+            targetMob.CurrentState != MobState.Alive ||
             !TryComp<VenatorComponent>(ent.Comp.Weapon, out var venator))
             return;
 
@@ -215,7 +217,8 @@ public sealed partial class VenatorActionSystem : EntitySystem
 
     private void OnGutshotWallCollision(Entity<VenatorGutshotHitCooldownComponent> ent, ref StartCollideEvent args)
     {
-        if (_timing.CurTime > ent.Comp.WallPinExpiresAt ||
+        if (ent.Comp.WallPinExpiresAt == TimeSpan.Zero ||
+            _timing.CurTime > ent.Comp.WallPinExpiresAt ||
             !Transform(args.OtherEntity).Anchored)
             return;
 

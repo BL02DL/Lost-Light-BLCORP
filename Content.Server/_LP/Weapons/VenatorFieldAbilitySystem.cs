@@ -1,9 +1,11 @@
 using Content.Shared.Explosion.EntitySystems;
 using Content.Shared._LP.Venator.Components;
+using Content.Shared._LP.Venator.Systems;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Robust.Shared.Physics.Events;
 using Content.Shared.Stunnable;
+using Content.Shared.UserInterface;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Prototypes;
@@ -11,6 +13,7 @@ using Content.Shared.Damage.Systems;
 using Content.Shared.FixedPoint;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
+using Robust.Server.GameObjects;
 using Robust.Shared.Map;
 using System.Numerics;
 using System.Linq;
@@ -31,6 +34,8 @@ public sealed partial class VenatorFieldAbilitySystem : EntitySystem
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private VenatorSystem _venator = default!;
+    [Dependency] private UserInterfaceSystem _uiSystem = default!;
 
     public override void Initialize()
     {
@@ -86,12 +91,33 @@ public sealed partial class VenatorFieldAbilitySystem : EntitySystem
             burning.ExpiresAt = _timing.CurTime + grenade.BurnDuration;
             burning.NextDamageAt = _timing.CurTime + TimeSpan.FromSeconds(1);
             burning.DamagePerTick = grenade.BurnDamagePerSecond;
+            if (!grenade.RewardGranted && grenade.Weapon is { } weapon)
+            {
+                // One reward per successful grenade action, regardless of how many
+                // targets are caught in the blast. Never award per target or per tick.
+                _venator.GrantUpgradePoint(weapon);
+                UpdateUpgradeUi(weapon);
+                grenade.RewardGranted = true;
+            }
 
             // Offensive damage is not a good deed; progression is awarded for
             // successful Bible healing in VenatorActionSystem instead.
         }
     }
 
+
+    private void UpdateUpgradeUi(EntityUid weapon)
+    {
+        if (!TryComp<VenatorComponent>(weapon, out var venator) ||
+            !_uiSystem.HasUi(weapon, VenatorUiKey.Key))
+            return;
+
+        _uiSystem.SetUiState(weapon, VenatorUiKey.Key, new VenatorUpgradeMenuState(
+            venator.UpgradeLevel,
+            venator.ProgressionGoodDeeds,
+            venator.UpgradePoints,
+            venator.UnlockedUpgrades.ToList()));
+    }
 
     private void OnTrapCollide(Entity<VenatorSnapTrapComponent> ent, ref StartCollideEvent args)
     {
@@ -108,7 +134,13 @@ public sealed partial class VenatorFieldAbilitySystem : EntitySystem
         _stun.TryAddStunDuration(args.OtherEntity, ent.Comp.RootDuration);
         var revealed = EnsureComp<VenatorRevealedComponent>(args.OtherEntity);
         revealed.ExpiresAt = _timing.CurTime + ent.Comp.RevealDuration;
-        // Trapping or damaging an enemy is not a good deed and grants no progression.
+        // One progression reward for a successfully activated trap; it cannot
+        // be farmed by repeated collision ticks or by hitting multiple targets.
+        if (ent.Comp.Weapon is { } weapon)
+        {
+            _venator.GrantUpgradePoint(weapon);
+            UpdateUpgradeUi(weapon);
+        }
         QueueDel(ent.Owner);
     }
 

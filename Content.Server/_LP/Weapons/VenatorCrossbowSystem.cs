@@ -65,7 +65,7 @@ public sealed class VenatorCrossbowSystem : EntitySystem
                 continue;
 
             venator.IraDominiLoaded = false;
-            venator.IraDominiCharges = 0;
+            venator.IraDominiStakesRemaining = 0;
             Dirty(venatorUid, venator);
         }
 

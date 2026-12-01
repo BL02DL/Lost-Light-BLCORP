@@ -1,8 +1,5 @@
 using Content.Shared.Explosion.EntitySystems;
-using Content.Shared._LP.Venator.Systems;
 using Content.Shared._LP.Venator.Components;
-using Content.Shared.UserInterface;
-using Robust.Server.GameObjects;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Robust.Shared.Physics.Events;
@@ -34,8 +31,6 @@ public sealed partial class VenatorFieldAbilitySystem : EntitySystem
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private VenatorSystem _venator = default!;
-    [Dependency] private UserInterfaceSystem _uiSystem = default!;
 
     public override void Initialize()
     {
@@ -97,18 +92,6 @@ public sealed partial class VenatorFieldAbilitySystem : EntitySystem
         }
     }
 
-    private void UpdateUpgradeUi(EntityUid weapon)
-    {
-        if (!TryComp<VenatorComponent>(weapon, out var venator) ||
-            !_uiSystem.HasUi(weapon, VenatorUiKey.Key))
-            return;
-
-        _uiSystem.SetUiState(weapon, VenatorUiKey.Key, new VenatorUpgradeMenuState(
-            venator.UpgradeLevel,
-            venator.ProgressionGoodDeeds,
-            venator.UpgradePoints,
-            venator.UnlockedUpgrades.ToList()));
-    }
 
     private void OnTrapCollide(Entity<VenatorSnapTrapComponent> ent, ref StartCollideEvent args)
     {

@@ -129,8 +129,10 @@ public sealed partial class VenatorFieldAbilitySystem : EntitySystem
         var revealed = EnsureComp<VenatorRevealedComponent>(args.OtherEntity);
         revealed.ExpiresAt = _timing.CurTime + ent.Comp.RevealDuration;
         if (ent.Comp.Weapon is { } weapon)
+        {
             _venator.GrantUpgradePoint(weapon);
-        UpdateUpgradeUi(weapon);
+            UpdateUpgradeUi(weapon);
+        }
         QueueDel(ent.Owner);
     }
 

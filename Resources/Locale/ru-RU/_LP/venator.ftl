@@ -25,7 +25,7 @@ venator-examine-progression = Прогресс Венатора — ранг: { 
 
 venator-upgrade-menu = Прокачка Венатора
 venator-upgrade-menu-desc = Откройте древо благословений и улучшений Венатора.
-venator-upgrade-menu-status = Ранг: { $rank }/3 | Благие деяния: { $deeds } | Очки: { $points }
+venator-upgrade-menu-status = Ранг: { $rank }/3 | Благие деяния: { $deeds } | Очки: { $points } | Ловушки: { $traps }/{ $trapLimit }
 venator-upgrade-entry = { $upgrade } (требуется ранг { $rank })
 venator-upgrade-owned = { $upgrade } — изучено
 venator-gutshot-shotgun-name = Обрез «Гатшот»

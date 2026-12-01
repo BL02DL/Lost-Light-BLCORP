@@ -26,7 +26,7 @@ namespace Content.Server._LP.Weapons;
 public sealed partial class VenatorCrossbowSystem : EntitySystem
 {
     private static readonly ProtoId<DamageTypePrototype> PiercingDamageType = "Piercing";
-    private static readonly ProtoId<DamageTypePrototype> HolyDamageType = "Holy";
+    private static readonly ProtoId<DamageTypePrototype> PureDamageType = "VenatorPure";
 
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
@@ -122,7 +122,7 @@ public sealed partial class VenatorCrossbowSystem : EntitySystem
         }
 
         var piercing = _prototypes.Index(PiercingDamageType).ID;
-        var holy = _prototypes.Index(HolyDamageType).ID;
+        var holy = _prototypes.Index(PureDamageType).ID;
         foreach (var projectileUid in args.FiredProjectiles)
         {
             if (!TryComp<ProjectileComponent>(projectileUid, out var projectile))

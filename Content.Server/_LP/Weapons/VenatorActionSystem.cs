@@ -48,16 +48,20 @@ public sealed class VenatorActionSystem : EntitySystem
 
     private void OnGutshot(VenatorGutshotActionEvent args)
     {
+        if (!TryComp<MobStateComponent>(args.Target, out var mob) || mob.CurrentState != Content.Shared.Mobs.MobState.Alive)
+            return;
+
         if (!TryConsume(args, VenatorAbility.Gutshot))
             return;
 
-        if (!HasComp<MobStateComponent>(args.Target))
-            return;
+        var upgrade = 0;
+        if (args.Action.Comp.Container is { } weapon && TryComp<Content.Shared._LP.Venator.Components.VenatorComponent>(weapon, out var venator))
+            upgrade = venator.UpgradeLevel;
 
         var piercing = _prototypes.Index<DamageTypePrototype>("Piercing");
-        var damage = new DamageSpecifier(piercing, FixedPoint2.New(32));
+        var damage = new DamageSpecifier(piercing, FixedPoint2.New(32 + upgrade * 5));
         _damageable.TryChangeDamage(args.Target, damage, origin: args.Performer);
-        _stun.TryAddStunDuration(args.Target, TimeSpan.FromSeconds(0.35));
+        _stun.TryAddStunDuration(args.Target, TimeSpan.FromSeconds(0.35 + upgrade * 0.1));
     }
 
     private bool TryConsume(BaseActionEvent args, VenatorAbility ability)

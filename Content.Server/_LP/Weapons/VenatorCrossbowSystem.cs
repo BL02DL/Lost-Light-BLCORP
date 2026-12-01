@@ -1,6 +1,7 @@
 using Content.Shared._LP.Venator;
 using Content.Shared._LP.Venator.Components;
 using Robust.Shared.Timing;
+using Robust.Shared.Localization;
 using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Projectiles;
 using Content.Shared.Damage.Prototypes;
@@ -45,7 +46,7 @@ public sealed class VenatorCrossbowSystem : EntitySystem
         if (ent.Comp.ReloadAt is { } reloadAt && _timing.CurTime < reloadAt)
         {
             args.Cancelled = true;
-            args.Message = "venator-reloading";
+            args.Message = Loc.GetString("venator-reloading");
         }
     }
 

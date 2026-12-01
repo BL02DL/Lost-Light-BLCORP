@@ -5,6 +5,11 @@ using Content.Shared.Projectiles;
 using Content.Shared.Damage.Prototypes;
 using Robust.Shared.Prototypes;
 using Content.Shared.FixedPoint;
+using Content.Shared.Damage;
+using Content.Shared.Damage.Systems;
+using Content.Shared.Mobs.Components;
+using Content.Shared.Mobs;
+using Robust.Shared.Physics.Events;
 
 namespace Content.Server._LP.Weapons;
 
@@ -16,11 +21,13 @@ public sealed class VenatorCrossbowSystem : EntitySystem
 {
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly IPrototypeManager _prototypes = default!;
+    [Dependency] private readonly DamageableSystem _damageable = default!;
 
     public override void Initialize()
     {
         base.Initialize();
         SubscribeLocalEvent<VenatorCrossbowComponent, AmmoShotEvent>(OnAmmoShot);
+        SubscribeLocalEvent<VenatorBlessedStakeComponent, ProjectileHitEvent>(OnBlessedStakeHit);
     }
 
     private void OnAmmoShot(Entity<VenatorCrossbowComponent> ent, AmmoShotEvent args)
@@ -40,6 +47,17 @@ public sealed class VenatorCrossbowSystem : EntitySystem
             AddComp<VenatorBlessedStakeComponent>(projectileUid);
             Dirty(projectileUid, projectile);
         }
+    }
+
+
+    private void OnBlessedStakeHit(Entity<VenatorBlessedStakeComponent> ent, ref ProjectileHitEvent args)
+    {
+        if (!TryComp<MobStateComponent>(args.Target, out var mob) || mob.CurrentState != MobState.Critical)
+            return;
+
+        var piercing = _prototypes.Index<DamageTypePrototype>("Piercing");
+        var execution = new DamageSpecifier(piercing, FixedPoint2.New(100));
+        _damageable.TryChangeDamage(args.Target, execution, origin: ent.Comp.Placer);
     }
 
     /// <summary>

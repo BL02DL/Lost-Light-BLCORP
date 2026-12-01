@@ -50,9 +50,12 @@ public sealed partial class VenatorActionSystem : EntitySystem
 
     private void OnBibleHealing(VenatorBibleHealingEvent args)
     {
-        var weapon = FindHeldVenator(args);
+        var weapon = FindHeldVenator(args.Performer);
         if (weapon != null)
+        {
             _venator.GrantUpgradePoint(weapon.Value);
+            UpdateUpgradeUi(weapon.Value);
+        }
     }
 
     private void OnExamineVenator(Entity<VenatorComponent> ent, ref ExaminedEvent args)

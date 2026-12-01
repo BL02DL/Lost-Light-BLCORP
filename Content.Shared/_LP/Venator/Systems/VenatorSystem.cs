@@ -138,15 +138,7 @@ public sealed partial class VenatorSystem : EntitySystem
         if (next == venator.UpgradeLevel)
             return false;
 
-        var oldGrenadeMax = GetMaxCharges(VenatorAbility.ConsecratingGrenade);
-        var extraTrapCapacity = venator.UnlockedUpgrades.Contains(VenatorUpgrade.SnapTrapCapacity) ? 1 : 0;
-        var oldTrapMax = GetMaxCharges(VenatorAbility.HexLinedSnapTrap) + extraTrapCapacity;
         venator.UpgradeLevel = next;
-
-        var newGrenadeMax = GetMaxCharges(VenatorAbility.ConsecratingGrenade);
-        var newTrapMax = GetMaxCharges(VenatorAbility.HexLinedSnapTrap) + extraTrapCapacity;
-        venator.ConsecratingGrenadeCharges = Math.Min(newGrenadeMax, venator.ConsecratingGrenadeCharges + Math.Max(0, newGrenadeMax - oldGrenadeMax));
-        venator.SnapTrapCharges = Math.Min(newTrapMax, venator.SnapTrapCharges + Math.Max(0, newTrapMax - oldTrapMax));
         Dirty(uid, venator);
         return true;
     }

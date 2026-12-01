@@ -4,6 +4,7 @@ using Content.Shared.Mobs.Components;
 using Robust.Shared.Physics.Events;
 using Content.Shared.Stunnable;
 using Content.Shared.Damage;
+using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Damage.Systems;
 using Content.Shared.FixedPoint;
@@ -19,14 +20,16 @@ namespace Content.Server._LP.Weapons;
 /// Server-side resolution for Venator's grenade and snap trap.
 /// Spawn entities carrying the matching components from their action handlers.
 /// </summary>
-public sealed class VenatorFieldAbilitySystem : EntitySystem
+public sealed partial class VenatorFieldAbilitySystem : EntitySystem
 {
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedExplosionSystem _explosions = default!;
-    [Dependency] private readonly SharedStunSystem _stun = default!;
-    [Dependency] private readonly DamageableSystem _damageable = default!;
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    private static readonly ProtoId<DamageTypePrototype> HolyDamageType = "Holy";
+
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedExplosionSystem _explosions = default!;
+    [Dependency] private SharedStunSystem _stun = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     public override void Initialize()
     {
@@ -94,7 +97,7 @@ public sealed class VenatorFieldAbilitySystem : EntitySystem
             return;
 
         ent.Comp.Consumed = true;
-        var holy = _prototypes.Index<DamageTypePrototype>("Holy");
+        var holy = _prototypes.Index(HolyDamageType);
         _damageable.TryChangeDamage(args.OtherEntity,
             new DamageSpecifier(holy, FixedPoint2.New(ent.Comp.Damage)), origin: ent.Comp.Placer);
         _stun.TryAddStunDuration(args.OtherEntity, ent.Comp.RootDuration);
@@ -128,7 +131,7 @@ public sealed class VenatorFieldAbilitySystem : EntitySystem
         }
 
         var burningTargets = EntityQueryEnumerator<VenatorBurningComponent>();
-        var holy = _prototypes.Index<DamageTypePrototype>("Holy");
+        var holy = _prototypes.Index(HolyDamageType);
         while (burningTargets.MoveNext(out var burningUid, out var burning))
         {
             if (now >= burning.ExpiresAt)

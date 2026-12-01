@@ -29,7 +29,7 @@
     availableModes:
     - SemiAuto
     soundGunshot:
-      path: /Audio/Weapons/Guns/Gunshots/arrow.ogg
+      collection: BulletMiss
     soundEmpty: null
   - type: BallisticAmmoProvider
     capacity: 3

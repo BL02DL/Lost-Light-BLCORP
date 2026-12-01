@@ -88,7 +88,7 @@
   components:
   - type: VenatorGrenade
     fuse: 1.25
-    intensity: 18
+    intensity: 35
     slope: 2
     maxTileIntensity: 3
 
@@ -114,5 +114,8 @@
         layer:
         - Opaque
   - type: VenatorSnapTrap
-    rootDuration: 2.5
-    lifetime: 35
+    armDelay: 0.5
+    rootDuration: 1.25
+    revealDuration: 6
+    damage: 80
+    lifetime: 30

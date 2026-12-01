@@ -8,7 +8,16 @@ public sealed partial class VenatorGrenadeComponent : Component
     public TimeSpan Fuse = TimeSpan.FromSeconds(1.25);
 
     [DataField]
-    public float Intensity = 18f;
+    public float Intensity = 35f;
+
+    [DataField]
+    public float BurnRadius = 4.5f;
+
+    [DataField]
+    public TimeSpan BurnDuration = TimeSpan.FromSeconds(3.5);
+
+    [DataField]
+    public float BurnDamagePerSecond = 10f;
 
     [DataField]
     public float Slope = 2f;
@@ -19,12 +28,9 @@ public sealed partial class VenatorGrenadeComponent : Component
     [DataField]
     public string ExplosionType = "Default";
 
-    /// <summary>Whether the Lingering Consecration upgrade grants a delayed second blast.</summary>
+    /// <summary>Entity that launched the grenade.</summary>
     [DataField]
-    public bool Lingering;
-
-    /// <summary>True after the initial blast has been queued.</summary>
-    public bool Detonated;
+    public EntityUid? Thrower;
 
     public TimeSpan DetonateAt;
 }
@@ -67,4 +73,16 @@ public sealed partial class VenatorSnapTrapComponent : Component
 public sealed partial class VenatorRevealedComponent : Component
 {
     public TimeSpan ExpiresAt;
+}
+
+
+/// <summary>Temporary burning state applied by Consecrating Grenade.</summary>
+[RegisterComponent]
+public sealed partial class VenatorBurningComponent : Component
+{
+    public TimeSpan ExpiresAt;
+    public TimeSpan NextDamageAt;
+
+    [DataField]
+    public float DamagePerTick = 10f;
 }

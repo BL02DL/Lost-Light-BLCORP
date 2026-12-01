@@ -92,7 +92,7 @@
 
 - type: entity
   id: VenatorHexLinedSnapTrap
-  parent: BaseItem
+  parent: BaseStructure
   name: hex-lined snap trap
   description: A concealed snare etched with binding runes.
   components:

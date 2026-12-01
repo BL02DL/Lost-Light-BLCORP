@@ -165,6 +165,7 @@
   - type: BallisticAmmoProvider
     capacity: 1
     proto: VenatorGutshotShell
+    cycleable: false
     soundInsert:
       path: /Audio/Weapons/Guns/MagIn/shotgun_insert.ogg
   - type: VenatorGutshotShotgun

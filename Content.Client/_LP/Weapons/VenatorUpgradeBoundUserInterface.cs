@@ -57,7 +57,7 @@ public sealed class VenatorUpgradeWindow : DefaultWindow
     public void UpdateState(VenatorUpgradeMenuState state, Action<VenatorUpgrade> purchase)
     {
         _summary.Text = Loc.GetString("venator-upgrade-menu-status", ("rank", state.Rank), ("deeds", state.GoodDeeds), ("points", state.Points));
-        _entries.RemoveAllChildren();
+        _entries.Children.Clear();
         foreach (var upgrade in Upgrades)
         {
             var rank = upgrade switch

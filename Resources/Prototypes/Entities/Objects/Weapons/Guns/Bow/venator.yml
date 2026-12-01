@@ -69,8 +69,8 @@
 - type: entity
   id: VenatorStake
   parent: BaseArrow
-  name: sanctified stake
-  description: A heavy bolt engraved with devotional markings.
+  name: venator-stake-name
+  description: venator-stake-desc
   components:
   - type: Sprite
     sprite: Objects/Weapons/Guns/Projectiles/arrows.rsi
@@ -89,8 +89,8 @@
 - type: entity
   id: VenatorConsecratingGrenade
   parent: GrenadeBase
-  name: consecrating grenade
-  description: A compact explosive that releases a sanctified blast.
+  name: venator-consecrating-grenade
+  description: venator-consecrating-grenade-desc
   components:
   - type: VenatorGrenade
     fuse: 1.25
@@ -101,8 +101,8 @@
 - type: entity
   id: VenatorHexLinedSnapTrap
   parent: BaseStructure
-  name: hex-lined snap trap
-  description: A concealed snare etched with binding runes.
+  name: venator-hex-lined-snap-trap
+  description: venator-hex-lined-snap-trap-desc
   components:
   - type: Sprite
     sprite: Objects/Weapons/Guns/Projectiles/arrows.rsi

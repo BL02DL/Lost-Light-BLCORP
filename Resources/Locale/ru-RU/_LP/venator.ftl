@@ -10,3 +10,14 @@ venator-consecrating-grenade-desc = Бросьте освящённую гран
 venator-gutshot-desc = Произведите выстрел в упор, наносящий урон и отбрасывающий цель.
 venator-hex-lined-snap-trap-desc = Установите скрытую ловушку, которая наносит урон, обездвиживает и раскрывает первую жертву.
 venator-ira-domini-desc = Зарядите три усиленных кола. Последний освящён и казнит ослабленных противников.
+
+venator-upgrade-purchase = Купить улучшение: { $upgrade } (очков: { $points })
+venator-upgrade-consecratingblast = Усиленная граната
+venator-upgrade-gutshotimpact = Усиленный Gutshot
+venator-upgrade-lingeringconsecration = Длительное освящение
+venator-upgrade-wallpin = Прибивание к стене
+venator-upgrade-snaptrapreveal = Раскрытие ловушкой
+venator-upgrade-iradominipiercing = Пронзающие колышки
+venator-upgrade-blessedreload = Благословлённая перезарядка
+venator-upgrade-snaptrapcapacity = Дополнительная ловушка
+venator-upgrade-iradominiexecution = Казнь Ira Domini

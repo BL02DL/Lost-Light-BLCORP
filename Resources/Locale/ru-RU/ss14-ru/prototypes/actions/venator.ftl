@@ -1,7 +1,7 @@
 ent-ActionVenatorConsecratingGrenade = Освящающая граната
     .desc = Бросьте освящённую гранату: она поджигает врагов и снижает получаемое ими лечение.
-ent-ActionVenatorGutshot = Выстрел в упор
-    .desc = Произведите выстрел в упор, наносящий урон и отбрасывающий цель.
+ent-ActionVenatorGutshot = Обрез «Гатшот»
+    .desc = Создайте отдельный однозарядный обрез Венатора.
 ent-ActionVenatorHexLinedSnapTrap = Рунная ловушка
     .desc = Установите скрытую ловушку, которая наносит урон, обездвиживает и раскрывает первую жертву.
 ent-ActionVenatorUpgradeMenu = Прокачка Венатора

@@ -5,7 +5,6 @@
   description: venator-consecrating-grenade-desc
   components:
   - type: Action
-    useDelay: 25
     icon: { sprite: Objects/Weapons/Grenades/grenade.rsi, state: icon }
   - type: TargetAction
     range: 8
@@ -19,7 +18,6 @@
   description: venator-gutshot-desc
   components:
   - type: Action
-    useDelay: 20
     icon: { sprite: Objects/Weapons/Guns/Projectiles/arrows.rsi, state: tip }
   - type: TargetAction
     range: 10
@@ -34,7 +32,6 @@
   description: venator-hex-lined-snap-trap-desc
   components:
   - type: Action
-    useDelay: 8
     icon: { sprite: Objects/Weapons/Guns/Projectiles/arrows.rsi, state: tip }
   - type: TargetAction
     range: 7
@@ -48,7 +45,6 @@
   description: venator-ira-domini-desc
   components:
   - type: Action
-    useDelay: 160
     icon: { sprite: Objects/Weapons/Guns/Projectiles/arrows.rsi, state: tip }
   - type: InstantAction
     event: !type:VenatorIraDominiActionEvent

@@ -35,3 +35,5 @@ venator-stake-desc = A heavy bolt engraved with devotional markings.
 venator-upgrade-rank-1 = Rank I — Initial blessings
 venator-upgrade-rank-2 = Rank II — Greater blessings
 venator-upgrade-rank-3 = Rank III — Master blessings
+venator-gutshot-shell-name = Sanctified buckshot shell
+venator-gutshot-shell-desc = A single shell containing six buckshot pellets for the Venator sawed-off.

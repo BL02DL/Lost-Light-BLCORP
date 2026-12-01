@@ -266,12 +266,16 @@ public sealed class VenatorUpgradeMenuState : BoundUserInterfaceState
     public int GoodDeeds { get; }
     public int Points { get; }
     public List<VenatorUpgrade> Unlocked { get; }
+    public int TrapCount { get; }
+    public int TrapLimit { get; }
 
-    public VenatorUpgradeMenuState(int rank, int goodDeeds, int points, List<VenatorUpgrade> unlocked)
+    public VenatorUpgradeMenuState(int rank, int goodDeeds, int points, List<VenatorUpgrade> unlocked, int trapCount, int trapLimit)
     {
         Rank = rank;
         GoodDeeds = goodDeeds;
         Points = points;
         Unlocked = unlocked;
+        TrapCount = trapCount;
+        TrapLimit = trapLimit;
     }
 }

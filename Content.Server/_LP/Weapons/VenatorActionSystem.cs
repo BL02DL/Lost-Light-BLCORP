@@ -153,6 +153,10 @@ public sealed partial class VenatorActionSystem : EntitySystem
             Dirty(projectileUid, projectile);
         }
 
+        // One deed for a successfully fired Gutshot, independent of pellet count.
+        _venator.GrantUpgradePoint(ent.Comp.Weapon);
+        UpdateUpgradeUi(ent.Comp.Weapon);
+
         // The Gutshot is a single-use ability weapon: consume the spawned
         // sawed-off after its one loaded shell has been fired.
         QueueDel(ent.Owner);
@@ -222,6 +226,10 @@ public sealed partial class VenatorActionSystem : EntitySystem
             ? venator.IraDominiReadyAt - _timing.CurTime
             : TimeSpan.Zero;
         Dirty(weapon.Value, venator);
+
+        // Ira Domini is itself a weapon deed; award once per successful activation.
+        _venator.GrantUpgradePoint(weapon.Value);
+        UpdateUpgradeUi(weapon.Value);
     }
 
     private EntityUid? FindHeldVenator(BaseActionEvent args)

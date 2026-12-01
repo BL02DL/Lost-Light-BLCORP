@@ -56,6 +56,8 @@ public sealed class VenatorFieldAbilitySystem : EntitySystem
         _damageable.TryChangeDamage(args.OtherEntity,
             new DamageSpecifier(holy, FixedPoint2.New(ent.Comp.Damage)), origin: ent.Comp.Placer);
         _stun.TryAddStunDuration(args.OtherEntity, ent.Comp.RootDuration);
+        var revealed = EnsureComp<VenatorRevealedComponent>(args.OtherEntity);
+        revealed.ExpiresAt = _timing.CurTime + ent.Comp.RevealDuration;
         QueueDel(ent.Owner);
     }
 
@@ -90,6 +92,13 @@ public sealed class VenatorFieldAbilitySystem : EntitySystem
             }
 
             QueueDel(uid);
+        }
+
+        var revealedTargets = EntityQueryEnumerator<VenatorRevealedComponent>();
+        while (revealedTargets.MoveNext(out var targetUid, out var revealed))
+        {
+            if (now >= revealed.ExpiresAt)
+                RemComp<VenatorRevealedComponent>(targetUid);
         }
 
         var traps = EntityQueryEnumerator<VenatorSnapTrapComponent>();

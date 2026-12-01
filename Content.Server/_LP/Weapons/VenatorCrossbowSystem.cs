@@ -177,8 +177,8 @@ public sealed class VenatorCrossbowSystem : EntitySystem
         venator.ProgressionKills++;
         venator.UpgradePoints = Math.Min(venator.UpgradePoints + 1, 9);
         var rank = venator.ProgressionKills >= 15 ? 3 :
-                   venator.ProgressionKills >= 8 ? 2 :
-                   venator.ProgressionKills >= 3 ? 1 : 0;
+            venator.ProgressionKills >= 8 ? 2 :
+            venator.ProgressionKills >= 3 ? 1 : 0;
         if (rank > venator.UpgradeLevel)
             _venator.SetUpgradeLevel(ent.Comp.Weapon, rank);
         Dirty(ent.Comp.Weapon, venator);

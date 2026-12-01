@@ -29,6 +29,7 @@ public sealed class VenatorActionSystem : EntitySystem
         SubscribeLocalEvent<VenatorGrenadeActionEvent>(OnGrenade);
         SubscribeLocalEvent<VenatorSnapTrapActionEvent>(OnSnapTrap);
         SubscribeLocalEvent<VenatorGutshotActionEvent>(OnGutshot);
+        SubscribeLocalEvent<VenatorIraDominiActionEvent>(OnIraDomini);
     }
 
     private void OnGrenade(VenatorGrenadeActionEvent args)
@@ -84,6 +85,22 @@ public sealed class VenatorActionSystem : EntitySystem
         var damage = new DamageSpecifier(piercing, FixedPoint2.New(32 + upgrade * 5 + impactBonus));
         _damageable.TryChangeDamage(args.Target, damage, origin: args.Performer);
         _stun.TryAddStunDuration(args.Target, TimeSpan.FromSeconds(0.35 + upgrade * 0.1 + wallPinBonus));
+    }
+
+    private void OnIraDomini(VenatorIraDominiActionEvent args)
+    {
+        if (!TryConsume(args, VenatorAbility.IraDomini))
+            return;
+
+        if (Transform(args.Action.Owner).ParentUid is not { } weapon ||
+            !TryComp<VenatorComponent>(weapon, out var venator))
+            return;
+
+        venator.IraDominiCharges = 3;
+        venator.IraDominiLoaded = true;
+        venator.IraDominiBlessed = false;
+        venator.IraDominiStakeIndex = 0;
+        Dirty(weapon, venator);
     }
 
     private bool TryConsume(BaseActionEvent args, VenatorAbility ability)

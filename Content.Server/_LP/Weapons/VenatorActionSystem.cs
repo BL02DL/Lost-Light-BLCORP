@@ -4,6 +4,7 @@ using Content.Shared._LP.Venator.Components;
 using Content.Shared._LP.Venator.Systems;
 using Content.Shared.Actions;
 using Content.Shared.Examine;
+using Content.Shared.UserInterface;
 using Robust.Shared.Localization;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
@@ -32,6 +33,7 @@ public sealed partial class VenatorActionSystem : EntitySystem
     [Dependency] private ThrowingSystem _throwing = default!;
     [Dependency] private GunSystem _guns = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private UserInterfaceSystem _uiSystem = default!;
 
     public override void Initialize()
     {
@@ -40,13 +42,15 @@ public sealed partial class VenatorActionSystem : EntitySystem
         SubscribeLocalEvent<VenatorSnapTrapActionEvent>(OnSnapTrap);
         SubscribeLocalEvent<VenatorGutshotActionEvent>(OnGutshot);
         SubscribeLocalEvent<VenatorIraDominiActionEvent>(OnIraDomini);
+        SubscribeLocalEvent<VenatorUpgradeMenuActionEvent>(OnUpgradeMenu);
+        SubscribeLocalEvent<VenatorComponent, VenatorUpgradePurchaseMessage>(OnUpgradePurchase);
         SubscribeLocalEvent<VenatorBibleHealingEvent>(OnBibleHealing);
         SubscribeLocalEvent<VenatorComponent, ExaminedEvent>(OnExamineVenator);
     }
 
     private void OnBibleHealing(VenatorBibleHealingEvent args)
     {
-        var weapon = FindHeldVenator(args.Performer);
+        var weapon = FindHeldVenator(args);
         if (weapon != null)
             _venator.GrantUpgradePoint(weapon.Value);
     }
@@ -166,8 +170,12 @@ public sealed partial class VenatorActionSystem : EntitySystem
         Dirty(weapon.Value, venator);
     }
 
-    private EntityUid? FindHeldVenator(EntityUid performer)
+    private EntityUid? FindHeldVenator(BaseActionEvent args)
     {
+        if (args.Action.Comp.Container is { } provider && HasComp<VenatorCrossbowComponent>(provider))
+            return provider;
+
+        var performer = args.Performer;
         // ItemActionGrant attaches action entities to the user. The action's parent is
         // therefore the performer, not the item that granted it. Resolve the weapon
         // from the performer's held-item children instead.
@@ -178,6 +186,35 @@ public sealed partial class VenatorActionSystem : EntitySystem
         }
 
         return null;
+    }
+
+    private void OnUpgradeMenu(VenatorUpgradeMenuActionEvent args)
+    {
+        var weapon = FindHeldVenator(args);
+        if (weapon == null || !_uiSystem.TryOpenUi(weapon.Value, VenatorUiKey.Key, args.Performer))
+            return;
+
+        UpdateUpgradeUi(weapon.Value);
+        args.Handled = true;
+    }
+
+    private void OnUpgradePurchase(EntityUid uid, VenatorComponent component, VenatorUpgradePurchaseMessage args)
+    {
+        _venator.TryPurchaseUpgrade(uid, args.Upgrade);
+        UpdateUpgradeUi(uid);
+    }
+
+    private void UpdateUpgradeUi(EntityUid uid)
+    {
+        if (!TryComp<VenatorComponent>(uid, out var venator) ||
+            !_uiSystem.HasUi(uid, VenatorUiKey.Key))
+            return;
+
+        _uiSystem.SetUiState(uid, VenatorUiKey.Key, new VenatorUpgradeMenuState(
+            venator.UpgradeLevel,
+            venator.ProgressionGoodDeeds,
+            venator.UpgradePoints,
+            venator.UnlockedUpgrades.ToList()));
     }
 
     private bool TryConsume(BaseActionEvent args, VenatorAbility ability)

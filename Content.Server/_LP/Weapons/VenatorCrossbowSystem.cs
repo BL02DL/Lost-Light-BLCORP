@@ -37,7 +37,6 @@ public sealed class VenatorCrossbowSystem : EntitySystem
         if (blessed)
             crossbow.ReloadAt = now + TimeSpan.FromSeconds(crossbow.ReloadCooldown);
 
-        Dirty(uid, crossbow);
         return true;
     }
 
@@ -51,7 +50,6 @@ public sealed class VenatorCrossbowSystem : EntitySystem
 
         crossbow.ShotsFired = 0;
         crossbow.ReloadAt = null;
-        Dirty(uid, crossbow);
         return true;
     }
 

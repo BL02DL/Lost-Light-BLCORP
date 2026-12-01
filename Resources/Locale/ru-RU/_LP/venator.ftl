@@ -22,3 +22,9 @@ venator-upgrade-blessedreload = Благословлённая перезаря�
 venator-upgrade-snaptrapcapacity = Дополнительная ловушка
 venator-upgrade-iradominiexecution = Казнь Ira Domini
 venator-examine-progression = Прогресс Венатора — ранг: { $rank }/3; благих деяний: { $deeds }/15; очков улучшения: { $points }
+
+venator-upgrade-menu = Прокачка Венатора
+venator-upgrade-menu-desc = Откройте древо благословений и улучшений арбалета.
+venator-upgrade-menu-status = Ранг: { $rank }/3 | Благие деяния: { $deeds } | Очки: { $points }
+venator-upgrade-entry = { $upgrade } (требуется ранг { $rank })
+venator-upgrade-owned = { $upgrade } — изучено

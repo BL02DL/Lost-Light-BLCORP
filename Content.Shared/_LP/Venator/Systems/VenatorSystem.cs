@@ -164,19 +164,24 @@ public sealed class VenatorSystem : EntitySystem
         ref TimeSpan readyAt,
         int extraMaximum = 0)
     {
-        if (now < readyAt)
-            return false;
-
-        // Charges regenerate one at a time when the ability cooldown expires.
+        // A stored charge can always be spent. The cooldown gates regeneration,
+        // not activation; otherwise additional charges from rank upgrades are unusable.
         var maximum = GetMaxCharges(ability, upgradeLevel) + extraMaximum;
-        if (charges < maximum)
+        if (charges < maximum && now >= readyAt)
+        {
             charges++;
+            readyAt = now + GetCooldown(ability, upgradeLevel);
+        }
 
         if (charges <= 0)
             return false;
 
         charges--;
-        readyAt = now + GetCooldown(ability, upgradeLevel);
+
+        // Spending the last full charge starts its regeneration timer.
+        if (charges < maximum && readyAt <= now)
+            readyAt = now + GetCooldown(ability, upgradeLevel);
+
         return true;
     }
 

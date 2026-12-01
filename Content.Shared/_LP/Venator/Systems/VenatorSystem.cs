@@ -30,31 +30,27 @@ public sealed class VenatorSystem : EntitySystem
         switch (ability)
         {
             case VenatorAbility.ConsecratingGrenade:
-                if (now < venator.ConsecratingGrenadeReadyAt || venator.ConsecratingGrenadeCharges <= 0)
+                if (!TryConsumeCharge(ability, venator.UpgradeLevel, now,
+                        ref venator.ConsecratingGrenadeCharges, ref venator.ConsecratingGrenadeReadyAt))
                     return false;
-                venator.ConsecratingGrenadeCharges--;
-                venator.ConsecratingGrenadeReadyAt = now + GetCooldown(ability, venator.UpgradeLevel);
                 break;
 
             case VenatorAbility.Gutshot:
-                if (now < venator.GutshotReadyAt || venator.GutshotCharges <= 0)
+                if (!TryConsumeCharge(ability, venator.UpgradeLevel, now,
+                        ref venator.GutshotCharges, ref venator.GutshotReadyAt))
                     return false;
-                venator.GutshotCharges--;
-                venator.GutshotReadyAt = now + GetCooldown(ability, venator.UpgradeLevel);
                 break;
 
             case VenatorAbility.HexLinedSnapTrap:
-                if (now < venator.SnapTrapReadyAt || venator.SnapTrapCharges <= 0)
+                if (!TryConsumeCharge(ability, venator.UpgradeLevel, now,
+                        ref venator.SnapTrapCharges, ref venator.SnapTrapReadyAt))
                     return false;
-                venator.SnapTrapCharges--;
-                venator.SnapTrapReadyAt = now + GetCooldown(ability, venator.UpgradeLevel);
                 break;
 
             case VenatorAbility.IraDomini:
-                if (now < venator.IraDominiReadyAt || venator.IraDominiCharges <= 0)
+                if (!TryConsumeCharge(ability, venator.UpgradeLevel, now,
+                        ref venator.IraDominiCharges, ref venator.IraDominiReadyAt))
                     return false;
-                venator.IraDominiCharges--;
-                venator.IraDominiReadyAt = now + GetCooldown(ability, venator.UpgradeLevel);
                 break;
 
             default:
@@ -104,6 +100,30 @@ public sealed class VenatorSystem : EntitySystem
         venator.ConsecratingGrenadeCharges = Math.Min(venator.ConsecratingGrenadeCharges, GetMaxCharges(VenatorAbility.ConsecratingGrenade, next));
         venator.SnapTrapCharges = Math.Min(venator.SnapTrapCharges, GetMaxCharges(VenatorAbility.HexLinedSnapTrap, next));
         Dirty(uid, venator);
+        return true;
+    }
+
+
+    private static bool TryConsumeCharge(
+        VenatorAbility ability,
+        int upgradeLevel,
+        TimeSpan now,
+        ref int charges,
+        ref TimeSpan readyAt)
+    {
+        if (now < readyAt)
+            return false;
+
+        // Charges regenerate one at a time when the ability cooldown expires.
+        var maximum = GetMaxCharges(ability, upgradeLevel);
+        if (charges < maximum)
+            charges++;
+
+        if (charges <= 0)
+            return false;
+
+        charges--;
+        readyAt = now + GetCooldown(ability, upgradeLevel);
         return true;
     }
 

@@ -18,6 +18,7 @@ using Content.Server.Weapons.Ranged.Systems;
 using Content.Server.Hands.Systems;
 using Robust.Shared.Timing;
 using System.Linq;
+using System.Numerics;
 
 namespace Content.Server._LP.Weapons;
 
@@ -30,6 +31,7 @@ public sealed partial class VenatorActionSystem : EntitySystem
     [Dependency] private ThrowingSystem _throwing = default!;
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private UserInterfaceSystem _uiSystem = default!;
 
     public override void Initialize()
@@ -142,6 +144,7 @@ public sealed partial class VenatorActionSystem : EntitySystem
 
             var pellet = EnsureComp<VenatorGutshotPelletComponent>(projectileUid);
             pellet.Weapon = ent.Comp.Weapon;
+            pellet.Shooter = args.Shooter;
             Dirty(projectileUid, projectile);
         }
 
@@ -163,8 +166,27 @@ public sealed partial class VenatorActionSystem : EntitySystem
                 args.Damage.DamageDict[type] *= FixedPoint2.New(1.3);
         }
 
-        if (venator.UnlockedUpgrades.Contains(VenatorUpgrade.WallPin))
-            _stun.TryAddStunDuration(args.Target, TimeSpan.FromSeconds(1));
+        // Gutshot's buckshot physically knocks the victim away from the shooter.
+        if (ent.Comp.Shooter is { } shooter && Exists(shooter) &&
+            Exists(args.Target))
+        {
+            var shooterPosition = _transform.GetMapCoordinates(shooter);
+            var targetPosition = _transform.GetMapCoordinates(args.Target);
+            if (shooterPosition.MapId == targetPosition.MapId)
+            {
+                var direction = targetPosition.Position - shooterPosition.Position;
+                if (direction.LengthSquared() > 0.001f)
+                    _throwing.TryThrow(args.Target, Vector2.Normalize(direction),
+                        baseThrowSpeed: 6f, user: shooter, pushbackRatio: 0f);
+            }
+        }
+
+        // A close-range blast briefly staggers a hit target; Wall Pin greatly
+        // extends the stun, making the upgrade meaningful without scripted damage.
+        var stunDuration = venator.UnlockedUpgrades.Contains(VenatorUpgrade.WallPin)
+            ? TimeSpan.FromSeconds(1.0)
+            : TimeSpan.FromSeconds(0.35);
+        _stun.TryAddStunDuration(args.Target, stunDuration);
     }
 
     private void OnIraDomini(VenatorIraDominiActionEvent args)

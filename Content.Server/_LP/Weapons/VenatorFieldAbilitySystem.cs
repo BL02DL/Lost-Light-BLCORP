@@ -136,7 +136,8 @@ public sealed partial class VenatorFieldAbilitySystem : EntitySystem
         _stun.TryAddStunDuration(args.OtherEntity, ent.Comp.RootDuration);
         var revealed = EnsureComp<VenatorRevealedComponent>(args.OtherEntity);
         revealed.ExpiresAt = _timing.CurTime + ent.Comp.RevealDuration;
-        if (TryComp<StealthComponent>(args.OtherEntity, out var stealth) && stealth.Enabled)
+        if (TryComp<StealthComponent>(args.OtherEntity, out var stealth) &&
+            _stealth.GetVisibility(args.OtherEntity, stealth) < 1f)
         {
             revealed.WasStealthed = true;
             _stealth.SetEnabled(args.OtherEntity, false, stealth);

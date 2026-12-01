@@ -7,6 +7,7 @@ using Content.Shared.Damage.Prototypes;
 using Robust.Shared.Prototypes;
 using Content.Shared.FixedPoint;
 using Content.Shared.Damage;
+using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs;
@@ -75,13 +76,15 @@ public sealed class VenatorCrossbowSystem : EntitySystem
             TryComp<VenatorComponent>(weapon, out var venator) &&
             venator.UnlockedUpgrades.Contains(VenatorUpgrade.IraDominiExecution))
         {
-            executionThreshold *= 0.8f;
             executionDamage = 160;
         }
 
         // ProjectileHitEvent is raised before the normal projectile damage is applied.
         // Include that pending hit when checking whether the blessed stake crosses the critical threshold.
-        var projectedDamage = _damageable.GetTotalDamage(args.Target) + args.Damage.GetTotal();
+        if (!TryComp<DamageableComponent>(args.Target, out var damageable))
+            return;
+
+        var projectedDamage = _damageable.GetTotalDamage((args.Target, damageable)) + args.Damage.GetTotal();
         if (projectedDamage < executionThreshold)
             return;
 

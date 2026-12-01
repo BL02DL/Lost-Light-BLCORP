@@ -198,7 +198,7 @@ public sealed partial class VenatorFieldAbilitySystem : EntitySystem
                 continue;
 
             ApplyConsecratingBurn(uid, grenade);
-            _audio.PlayPvs(new SoundPathSpecifier("/Audio/Effects/Explosion/explosion1.ogg"), uid);
+            _audio.PlayPvs(new SoundPathSpecifier("/Audio/Effects/explosion1.ogg"), uid);
             _explosions.QueueExplosion(
                 uid,
                 grenade.ExplosionType,

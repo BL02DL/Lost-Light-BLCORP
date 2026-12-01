@@ -51,6 +51,13 @@
     interfaces:
     - key: enum.VenatorUiKey.Key
       type: VenatorUpgradeBoundUserInterface
+  - type: ActionGrant
+    actions:
+    - ActionVenatorUpgradeMenu
+    - ActionVenatorConsecratingGrenade
+    - ActionVenatorGutshot
+    - ActionVenatorHexLinedSnapTrap
+    - ActionVenatorIraDomini
   - type: ItemActionGrant
     actions:
     - ActionVenatorUpgradeMenu

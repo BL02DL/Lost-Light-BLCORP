@@ -2,6 +2,7 @@ using Content.Shared._LP.Venator;
 using Content.Shared._LP.Venator.Components;
 using Robust.Shared.Timing;
 using Robust.Shared.Serialization;
+using System.Linq;
 
 namespace Content.Shared._LP.Venator.Systems;
 

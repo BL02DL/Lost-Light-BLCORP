@@ -39,7 +39,7 @@ public sealed class VenatorActionSystem : EntitySystem
             return;
 
         var grenade = Spawn("VenatorConsecratingGrenade", Transform(args.Performer).Coordinates);
-        if (args.Action.Comp.Container is { } weapon &&
+        if (Transform(args.Action.Owner).ParentUid is { } weapon &&
             TryComp<VenatorComponent>(weapon, out var venator) &&
             venator.UnlockedUpgrades.Contains(VenatorUpgrade.ConsecratingBlast) &&
             TryComp<VenatorGrenadeComponent>(grenade, out var grenadeComp))
@@ -69,7 +69,7 @@ public sealed class VenatorActionSystem : EntitySystem
         var upgrade = 0;
         var impactBonus = 0;
         var wallPinBonus = 0d;
-        if (args.Action.Comp.Container is { } weapon && TryComp<VenatorComponent>(weapon, out var venator))
+        if (Transform(args.Action.Owner).ParentUid is { } weapon && TryComp<VenatorComponent>(weapon, out var venator))
         {
             upgrade = venator.UpgradeLevel;
             if (venator.UnlockedUpgrades.Contains(VenatorUpgrade.GutshotImpact))
@@ -86,7 +86,7 @@ public sealed class VenatorActionSystem : EntitySystem
 
     private bool TryConsume(BaseActionEvent args, VenatorAbility ability)
     {
-        if (args.Action.Comp.Container is not { } weapon)
+        if (Transform(args.Action.Owner).ParentUid is not { } weapon)
             return false;
 
         return _venator.TryBeginAbility(weapon, ability);

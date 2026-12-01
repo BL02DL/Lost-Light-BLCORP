@@ -1,6 +1,7 @@
 using Content.Shared._LP.Venator;
 using Content.Shared._LP.Venator.Components;
 using Robust.Shared.Timing;
+using Robust.Shared.Network;
 using Robust.Shared.Serialization;
 using System.Linq;
 
@@ -13,12 +14,18 @@ namespace Content.Shared._LP.Venator.Systems;
 public sealed partial class VenatorSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private INetManager _netManager = default!;
 
     public override void Initialize() => base.Initialize();
 
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+
+        // Cooldowns and charge regeneration are server-authoritative; clients
+        // only receive the replicated VenatorComponent state.
+        if (!_netManager.IsServer)
+            return;
 
         var now = _timing.CurTime;
         var query = EntityQueryEnumerator<VenatorComponent>();

@@ -40,6 +40,17 @@
 
 - type: entity
   parent: BaseAction
+  id: ActionVenatorUpgradeMenu
+  name: venator-upgrade-menu
+  description: venator-upgrade-menu-desc
+  components:
+  - type: Action
+    icon: { sprite: Objects/Specific/Medical/bible.rsi, state: icon }
+  - type: InstantAction
+    event: !type:VenatorUpgradeMenuActionEvent
+
+- type: entity
+  parent: BaseAction
   id: ActionVenatorIraDomini
   name: venator-ira-domini
   description: venator-ira-domini-desc

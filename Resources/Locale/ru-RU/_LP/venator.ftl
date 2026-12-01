@@ -7,7 +7,7 @@ venator-crossbow-name = Венатор
 venator-crossbow-desc = Освящённый многозарядный арбалет. Третий кол несёт праведный суд.
 
 venator-consecrating-grenade-desc = Бросьте освящённую гранату: она поджигает врагов и снижает получаемое ими лечение.
-venator-gutshot-desc = Создайте отдельный однозарядный обрез. Он стреляет настоящим дробовым зарядом и остаётся на земле после появления.
+venator-gutshot-desc = Создайте одноразовый обрез. Он стреляет настоящим дробовым зарядом и исчезает после выстрела.
 venator-hex-lined-snap-trap-desc = Установите скрытую ловушку, которая наносит урон, обездвиживает и раскрывает первую жертву.
 venator-ira-domini-desc = Зарядите три усиленных кола. Последний освящён и казнит ослабленных противников.
 
@@ -40,10 +40,10 @@ venator-gutshot-shell-desc = Однозарядный патрон с шесть
 venator-upgrade-consecratingblast-desc = Увеличивает силу взрыва освящающей гранаты.
 venator-upgrade-gutshotimpact-desc = Увеличивает урон дробового заряда обреза на 15%.
 venator-upgrade-lingeringconsecration-desc = Увеличивает радиус и длительность освящающего горения.
-venator-upgrade-wallpin-desc = Если обрез отбрасывает цель в стену, она получает дополнительное оглушение.
+venator-upgrade-wallpin-desc = Если обрез отбрасывает цель в стену, она падает и оказывается сбита с ног.
 venator-upgrade-snaptrapreveal-desc = Обрез наносит на 30% больше урона целям, раскрытым ловушкой.
 venator-upgrade-iradominipiercing-desc = Увеличивает физический урон усиленных колов Ira Domini на 65.
 venator-upgrade-blessedreload-desc = Сокращает перезарядку Ira Domini на 15 секунд.
-venator-upgrade-snaptrapcapacity-desc = Увеличивает максимальное количество зарядов ловушки на один.
+venator-upgrade-snaptrapcapacity-desc = Увеличивает максимальное число одновременно установленных ловушек и зарядов на один.
 venator-upgrade-iradominiexecution-desc = Все три кола Ira Domini получают благословение и эффект казни.
 damage-type-venator-pure = Чистый урон Венатора

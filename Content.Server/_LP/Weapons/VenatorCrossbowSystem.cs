@@ -57,7 +57,7 @@ public sealed class VenatorCrossbowSystem : EntitySystem
 
         var piercing = _prototypes.Index<DamageTypePrototype>("Piercing");
         var execution = new DamageSpecifier(piercing, FixedPoint2.New(100));
-        _damageable.TryChangeDamage(args.Target, execution, origin: ent.Comp.Placer);
+        _damageable.TryChangeDamage(args.Target, execution, origin: ent.Owner);
     }
 
     /// <summary>

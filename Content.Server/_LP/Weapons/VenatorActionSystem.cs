@@ -3,6 +3,7 @@ using Content.Shared._LP.Venator.Events;
 using Content.Shared._LP.Venator.Components;
 using Content.Shared._LP.Venator.Systems;
 using Content.Shared.Actions;
+using Content.Shared.Examine;
 using Content.Shared.Verbs;
 using Robust.Shared.Localization;
 using Content.Shared.Damage;
@@ -39,6 +40,18 @@ public sealed class VenatorActionSystem : EntitySystem
         SubscribeLocalEvent<VenatorGutshotActionEvent>(OnGutshot);
         SubscribeLocalEvent<VenatorIraDominiActionEvent>(OnIraDomini);
         SubscribeLocalEvent<VenatorComponent, GetVerbsEvent<AlternativeVerb>>(OnGetUpgradeVerbs);
+        SubscribeLocalEvent<VenatorComponent, ExaminedEvent>(OnExamineVenator);
+    }
+
+    private void OnExamineVenator(Entity<VenatorComponent> ent, ref ExaminedEvent args)
+    {
+        if (!args.IsInDetailsRange)
+            return;
+
+        args.PushMarkup(Loc.GetString("venator-examine-progression",
+            ("rank", ent.Comp.UpgradeLevel),
+            ("kills", ent.Comp.ProgressionKills),
+            ("points", ent.Comp.UpgradePoints)));
     }
 
     private void OnGetUpgradeVerbs(Entity<VenatorComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)

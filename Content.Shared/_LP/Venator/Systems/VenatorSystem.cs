@@ -112,7 +112,6 @@ public sealed class VenatorSystem : EntitySystem
     }
 
 
-
     /// <summary>Adds one progression point to the weapon.</summary>
     public bool GrantUpgradePoint(EntityUid uid, int amount = 1)
     {
@@ -200,7 +199,6 @@ public sealed class VenatorSystem : EntitySystem
 
     public static int GetMaxCharges(VenatorAbility ability, int upgradeLevel)
     {
-        var rank = Math.Clamp(upgradeLevel, 0, 3);
         return ability switch
         {
             VenatorAbility.ConsecratingGrenade => 1,

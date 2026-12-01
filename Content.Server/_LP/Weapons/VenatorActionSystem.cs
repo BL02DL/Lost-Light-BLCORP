@@ -3,7 +3,6 @@ using Content.Shared._LP.Venator.Events;
 using Content.Shared._LP.Venator.Components;
 using Content.Shared._LP.Venator.Systems;
 using Content.Shared.Actions;
-using Content.Shared.Actions.Components;
 using Content.Shared.Examine;
 using Content.Shared.UserInterface;
 using Robust.Server.GameObjects;
@@ -17,6 +16,7 @@ using Content.Shared.Stunnable;
 using Content.Shared.Throwing;
 using Content.Server.Weapons.Ranged.Systems;
 using Content.Server.Hands.Systems;
+using Content.Shared.Hands.Components;
 using Robust.Shared.Timing;
 using Robust.Shared.Map;
 using System.Linq;
@@ -242,30 +242,20 @@ public sealed partial class VenatorActionSystem : EntitySystem
         UpdateUpgradeUi(weapon.Value);
     }
 
-    private EntityUid? FindHeldVenator(BaseActionEvent args)
-    {
-        if (args.Action.Comp.EntityIcon is { } provider && HasComp<VenatorCrossbowComponent>(provider))
-            return provider;
-
-        return FindHeldVenator(args.Performer);
-    }
+    private EntityUid? FindHeldVenator(BaseActionEvent args) => FindHeldVenator(args.Performer);
 
     private EntityUid? FindHeldVenator(EntityUid performer)
     {
-        // The ActionsComponent contains actions granted by currently held items.
-        // Their ActionComponent.Container points back to the granting item.
-        if (TryComp<ActionsComponent>(performer, out var actions))
-        {
-            foreach (var actionUid in actions.Actions)
-            {
-                if (!TryComp<ActionComponent>(actionUid, out var action) ||
-                    action.EntityIcon is not { } provider ||
-                    !HasComp<VenatorCrossbowComponent>(provider) ||
-                    !HasComp<VenatorComponent>(provider))
-                    continue;
+        if (!TryComp<HandsComponent>(performer, out var hands))
+            return null;
 
-                return provider;
-            }
+        // ItemActionGrant only exposes these abilities while the Venator is held.
+        // Searching held items avoids reaching into ActionsComponent/ActionComponent
+        // internals that are owned by the shared action systems.
+        foreach (var item in _hands.EnumerateHeld((performer, hands)))
+        {
+            if (HasComp<VenatorCrossbowComponent>(item) && HasComp<VenatorComponent>(item))
+                return item;
         }
 
         return null;

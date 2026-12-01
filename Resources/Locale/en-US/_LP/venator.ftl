@@ -21,4 +21,4 @@ venator-upgrade-iradominipiercing = Ira Domini Piercing
 venator-upgrade-blessedreload = Blessed Reload
 venator-upgrade-snaptrapcapacity = Snap Trap Capacity
 venator-upgrade-iradominiexecution = Ira Domini Execution
-venator-examine-progression = Venator progression — rank: { $rank }/3; kills: { $kills }/15; upgrade points: { $points }
+venator-examine-progression = Venator progression — rank: { $rank }/3; good deeds: { $deeds }/15; upgrade points: { $points }

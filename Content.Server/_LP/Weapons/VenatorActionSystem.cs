@@ -1,5 +1,6 @@
 using Content.Shared._LP.Venator;
 using Content.Shared._LP.Venator.Events;
+using Content.Shared._LP.Venator.Components;
 using Content.Shared.Actions;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
@@ -38,6 +39,12 @@ public sealed class VenatorActionSystem : EntitySystem
             return;
 
         var grenade = Spawn("VenatorConsecratingGrenade", Transform(args.Performer).Coordinates);
+        if (args.Action.Comp.Container is { } weapon &&
+            TryComp<VenatorComponent>(weapon, out var venator) &&
+            venator.UnlockedUpgrades.Contains(VenatorUpgrade.ConsecratingBlast) &&
+            TryComp<VenatorGrenadeComponent>(grenade, out var grenadeComp))
+            grenadeComp.Intensity += 10f;
+
         _throwing.TryThrow(grenade, args.Target, baseThrowSpeed: 12f, user: args.Performer, pushbackRatio: 0f);
     }
 
@@ -60,13 +67,21 @@ public sealed class VenatorActionSystem : EntitySystem
             return;
 
         var upgrade = 0;
-        if (args.Action.Comp.Container is { } weapon && TryComp<Content.Shared._LP.Venator.Components.VenatorComponent>(weapon, out var venator))
+        var impactBonus = 0;
+        var wallPinBonus = 0d;
+        if (args.Action.Comp.Container is { } weapon && TryComp<VenatorComponent>(weapon, out var venator))
+        {
             upgrade = venator.UpgradeLevel;
+            if (venator.UnlockedUpgrades.Contains(VenatorUpgrade.GutshotImpact))
+                impactBonus = 15;
+            if (venator.UnlockedUpgrades.Contains(VenatorUpgrade.WallPin))
+                wallPinBonus = 1.0;
+        }
 
         var piercing = _prototypes.Index<DamageTypePrototype>("Piercing");
-        var damage = new DamageSpecifier(piercing, FixedPoint2.New(32 + upgrade * 5));
+        var damage = new DamageSpecifier(piercing, FixedPoint2.New(32 + upgrade * 5 + impactBonus));
         _damageable.TryChangeDamage(args.Target, damage, origin: args.Performer);
-        _stun.TryAddStunDuration(args.Target, TimeSpan.FromSeconds(0.35 + upgrade * 0.1));
+        _stun.TryAddStunDuration(args.Target, TimeSpan.FromSeconds(0.35 + upgrade * 0.1 + wallPinBonus));
     }
 
     private bool TryConsume(BaseActionEvent args, VenatorAbility ability)

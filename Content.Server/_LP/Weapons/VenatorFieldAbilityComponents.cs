@@ -50,7 +50,7 @@ public sealed partial class VenatorSnapTrapComponent : Component
     public TimeSpan ArmedAt;
 
     [DataField]
-    public TimeSpan Lifetime = TimeSpan.FromSeconds(35);
+    public TimeSpan Lifetime = TimeSpan.FromSeconds(30);
 
     [DataField]
     public bool Consumed;

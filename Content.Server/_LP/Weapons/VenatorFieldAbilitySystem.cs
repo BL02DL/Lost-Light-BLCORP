@@ -1,4 +1,5 @@
 using Content.Shared.Explosion.EntitySystems;
+using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Robust.Shared.Physics.Events;
 using Content.Shared.Stunnable;
@@ -39,7 +40,7 @@ public sealed class VenatorFieldAbilitySystem : EntitySystem
         if (ent.Comp.Consumed || args.OtherEntity == ent.Owner || args.OtherEntity == ent.Comp.Placer)
             return;
 
-        if (!HasComp<MobStateComponent>(args.OtherEntity))
+        if (!TryComp<MobStateComponent>(args.OtherEntity, out var mob) || mob.CurrentState != MobState.Alive)
             return;
 
         ent.Comp.Consumed = true;

@@ -125,6 +125,9 @@ public sealed partial class VenatorActionSystem : EntitySystem
 
     private void OnGutshotShot(Entity<VenatorGutshotShotgunComponent> ent, ref AmmoShotEvent args)
     {
+        if (args.FiredProjectiles.Count == 0)
+            return;
+
         if (!TryComp<VenatorComponent>(ent.Comp.Weapon, out var venator) ||
             !venator.UnlockedUpgrades.Contains(VenatorUpgrade.GutshotImpact))
             return;

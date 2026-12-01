@@ -58,7 +58,7 @@ public sealed partial class VenatorActionSystem : EntitySystem
 
         args.PushMarkup(Loc.GetString("venator-examine-progression",
             ("rank", ent.Comp.UpgradeLevel),
-            ("kills", ent.Comp.ProgressionKills),
+            ("deeds", ent.Comp.ProgressionGoodDeeds),
             ("points", ent.Comp.UpgradePoints)));
     }
 

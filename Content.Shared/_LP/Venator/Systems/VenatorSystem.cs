@@ -1,6 +1,7 @@
 using Content.Shared._LP.Venator;
 using Content.Shared._LP.Venator.Components;
 using Robust.Shared.Timing;
+using Robust.Shared.Serialization;
 
 namespace Content.Shared._LP.Venator.Systems;
 
@@ -247,4 +248,34 @@ public sealed partial class VenatorSystem : EntitySystem
             VenatorAbility.IraDomini => 1,
             _ => 0,
         };
+}
+
+[Serializable, NetSerializable]
+public enum VenatorUiKey : byte
+{
+    Key
+}
+
+[Serializable, NetSerializable]
+public sealed class VenatorUpgradePurchaseMessage : BoundUserInterfaceMessage
+{
+    public VenatorUpgrade Upgrade { get; }
+    public VenatorUpgradePurchaseMessage(VenatorUpgrade upgrade) => Upgrade = upgrade;
+}
+
+[Serializable, NetSerializable]
+public sealed class VenatorUpgradeMenuState : BoundUserInterfaceState
+{
+    public int Rank { get; }
+    public int GoodDeeds { get; }
+    public int Points { get; }
+    public List<VenatorUpgrade> Unlocked { get; }
+
+    public VenatorUpgradeMenuState(int rank, int goodDeeds, int points, List<VenatorUpgrade> unlocked)
+    {
+        Rank = rank;
+        GoodDeeds = goodDeeds;
+        Points = points;
+        Unlocked = unlocked;
+    }
 }

@@ -85,8 +85,14 @@ public sealed class VenatorCrossbowSystem : EntitySystem
         if (args.FiredProjectiles.Count == 0)
             return;
 
+        if (args.Shooter is { } shooter)
+        {
+            ent.Comp.LastShooter = shooter;
+            ent.Comp.LastShotAt = _timing.CurTime;
+        }
+
         TryCompleteReload(ent.Owner);
-        if (!TryFireStake(ent.Owner, out _, out _))
+        if (!TryFireStake(ent.Owner, out _, out _)
             return;
 
         var empowered = false;

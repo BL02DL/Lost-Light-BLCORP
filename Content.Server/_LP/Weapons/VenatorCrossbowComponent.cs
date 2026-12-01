@@ -13,9 +13,6 @@ public sealed partial class VenatorCrossbowComponent : Component
     [DataField]
     public float ReloadCooldown = 0.8f;
 
-    public EntityUid? LastShooter;
-    public TimeSpan LastShotAt;
-
     public int ShotsFired;
 
     public TimeSpan? ReloadAt;
@@ -27,14 +24,6 @@ public sealed partial class VenatorCrossbowComponent : Component
 [RegisterComponent]
 public sealed partial class VenatorBlessedStakeComponent : Component
 {
-}
-
-/// <summary>Tracks the source Venator so a confirmed stake kill advances its progression.</summary>
-[RegisterComponent]
-public sealed partial class VenatorStakeComponent : Component
-{
-    public EntityUid Weapon;
-    public bool KillAwarded;
 }
 
 /// <summary>Links a spawned Gutshot sawed-off to the Venator that produced it.</summary>

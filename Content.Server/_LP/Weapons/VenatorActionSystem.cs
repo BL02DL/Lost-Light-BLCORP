@@ -260,7 +260,6 @@ public sealed partial class VenatorActionSystem : EntitySystem
             return;
 
         _stun.TryKnockdown(ent.Owner, TimeSpan.FromSeconds(1), force: true);
-        _stun.TryAddStunDuration(ent.Owner, TimeSpan.FromSeconds(0.35));
         ent.Comp.WallPinExpiresAt = TimeSpan.Zero;
     }
 

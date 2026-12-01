@@ -19,11 +19,8 @@
   components:
   - type: Action
     icon: { sprite: Objects/Weapons/Guns/Projectiles/arrows.rsi, state: tip }
-  - type: TargetAction
-    range: 10
-  - type: EntityTargetAction
+  - type: InstantAction
     event: !type:VenatorGutshotActionEvent
-    canTargetSelf: false
 
 - type: entity
   parent: BaseAction

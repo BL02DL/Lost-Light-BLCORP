@@ -1,6 +1,9 @@
+using Robust.Shared.Serialization;
+
 namespace Content.Shared._LP.Venator;
 
 /// <summary>Stable ability identifiers used by Venator input, UI and server systems.</summary>
+[Serializable, NetSerializable]
 public enum VenatorAbility : byte
 {
     ConsecratingGrenade,
@@ -10,6 +13,7 @@ public enum VenatorAbility : byte
 }
 
 /// <summary>Upgrade nodes available to the Venator's three-rank progression.</summary>
+[Serializable, NetSerializable]
 public enum VenatorUpgrade : byte
 {
     ConsecratingBlast,

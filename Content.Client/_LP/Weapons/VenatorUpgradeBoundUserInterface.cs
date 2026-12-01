@@ -10,18 +10,29 @@ namespace Content.Client._LP.Weapons;
 public sealed class VenatorUpgradeBoundUserInterface : BoundUserInterface
 {
     private VenatorUpgradeWindow? _window;
+    private VenatorUpgradeMenuState? _lastState;
     public VenatorUpgradeBoundUserInterface(EntityUid owner, Enum uiKey) : base(owner, uiKey) { }
     protected override void Open()
     {
         base.Open();
         _window = this.CreateWindow<VenatorUpgradeWindow>();
+        if (_lastState is { } state)
+            ApplyState(state);
     }
     protected override void UpdateState(BoundUserInterfaceState state)
     {
         base.UpdateState(state);
         if (state is VenatorUpgradeMenuState menuState)
-            _window?.UpdateState(menuState, upgrade => SendMessage(new VenatorUpgradePurchaseMessage(upgrade)));
+        {
+            _lastState = menuState;
+            ApplyState(menuState);
+        }
     }
+    private void ApplyState(VenatorUpgradeMenuState state)
+    {
+        _window?.UpdateState(state, upgrade => SendMessage(new VenatorUpgradePurchaseMessage(upgrade)));
+    }
+
     protected override void Dispose(bool disposing)
     {
         base.Dispose(disposing);

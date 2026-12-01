@@ -54,6 +54,17 @@ public sealed class VenatorCrossbowSystem : EntitySystem
         base.Update(frameTime);
 
         var now = _timing.CurTime;
+        var activeQuery = EntityQueryEnumerator<VenatorComponent>();
+        while (activeQuery.MoveNext(out var venatorUid, out var venator))
+        {
+            if (!venator.IraDominiLoaded || now < venator.IraDominiExpiresAt)
+                continue;
+
+            venator.IraDominiLoaded = false;
+            venator.IraDominiCharges = 0;
+            Dirty(venatorUid, venator);
+        }
+
         var query = EntityQueryEnumerator<VenatorCrossbowComponent>();
         while (query.MoveNext(out var uid, out var crossbow))
         {

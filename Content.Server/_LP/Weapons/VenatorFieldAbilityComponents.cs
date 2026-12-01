@@ -36,7 +36,18 @@ public sealed partial class VenatorGrenadeComponent : Component
 public sealed partial class VenatorSnapTrapComponent : Component
 {
     [DataField]
-    public TimeSpan RootDuration = TimeSpan.FromSeconds(2.5);
+    public TimeSpan ArmDelay = TimeSpan.FromSeconds(0.5);
+
+    [DataField]
+    public TimeSpan RootDuration = TimeSpan.FromSeconds(1.25);
+
+    [DataField]
+    public TimeSpan RevealDuration = TimeSpan.FromSeconds(6);
+
+    [DataField]
+    public float Damage = 80f;
+
+    public TimeSpan ArmedAt;
 
     [DataField]
     public TimeSpan Lifetime = TimeSpan.FromSeconds(35);

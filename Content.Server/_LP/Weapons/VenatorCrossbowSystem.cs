@@ -43,7 +43,6 @@ public sealed partial class VenatorCrossbowSystem : EntitySystem
         SubscribeLocalEvent<VenatorCrossbowComponent, AmmoShotEvent>(OnAmmoShot);
         SubscribeLocalEvent<VenatorCrossbowComponent, AttemptShootEvent>(OnAttemptShoot);
         SubscribeLocalEvent<VenatorBlessedStakeComponent, ProjectileHitEvent>(OnBlessedStakeHit);
-        SubscribeLocalEvent<VenatorStakeComponent, ProjectileHitEvent>(OnStakeHit);
     }
 
 
@@ -154,37 +153,6 @@ public sealed partial class VenatorCrossbowSystem : EntitySystem
             }
             Dirty(projectileUid, projectile);
         }
-    }
-
-    private void OnStakeHit(Entity<VenatorStakeComponent> ent, ref ProjectileHitEvent args)
-    {
-        if (ent.Comp.KillAwarded ||
-            !TryComp<MobStateComponent>(args.Target, out var mob) ||
-            mob.CurrentState != MobState.Alive ||
-            !TryComp<DamageableComponent>(args.Target, out var damageable) ||
-            !_thresholds.TryGetThresholdForState(args.Target, MobState.Dead, out var maximumHealth) ||
-            maximumHealth is null ||
-            maximumHealth.Value <= FixedPoint2.Zero)
-            return;
-
-        var projectedDamage = _damageable.GetTotalDamage((args.Target, damageable)) + args.Damage.GetTotal();
-        var lethalThreshold = maximumHealth.Value;
-        if (HasComp<VenatorBlessedStakeComponent>(ent.Owner))
-            lethalThreshold *= FixedPoint2.New(0.92);
-
-        if (projectedDamage < lethalThreshold ||
-            !TryComp<VenatorComponent>(ent.Comp.Weapon, out var venator))
-            return;
-
-        ent.Comp.KillAwarded = true;
-        venator.ProgressionKills++;
-        venator.UpgradePoints = Math.Min(venator.UpgradePoints + 1, 9);
-        var rank = venator.ProgressionKills >= 15 ? 3 :
-            venator.ProgressionKills >= 8 ? 2 :
-            venator.ProgressionKills >= 3 ? 1 : 0;
-        if (rank > venator.UpgradeLevel)
-            _venator.SetUpgradeLevel(ent.Comp.Weapon, rank);
-        Dirty(ent.Comp.Weapon, venator);
     }
 
     private void OnBlessedStakeHit(Entity<VenatorBlessedStakeComponent> ent, ref ProjectileHitEvent args)

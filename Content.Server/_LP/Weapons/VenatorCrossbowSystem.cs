@@ -78,7 +78,7 @@ public sealed partial class VenatorCrossbowSystem : EntitySystem
             crossbow.ReloadAt = null;
 
             if (TryComp<BallisticAmmoProviderComponent>(uid, out var ammo))
-                _guns.RefillBallisticAmmo((uid, ammo));
+                _guns.SetBallisticUnspawned((uid, ammo), crossbow.ShotsPerLoad);
         }
     }
 

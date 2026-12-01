@@ -15,6 +15,7 @@ using Content.Shared.Mobs.Systems;
 using Robust.Shared.Physics.Events;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Server.Weapons.Ranged.Systems;
+using Content.Shared.Weapons.Ranged.Systems;
 
 namespace Content.Server._LP.Weapons;
 
@@ -34,15 +35,18 @@ public sealed class VenatorCrossbowSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<VenatorCrossbowComponent, AmmoShotEvent>(OnAmmoShot);
-        SubscribeLocalEvent<VenatorCrossbowComponent, ShotAttemptedEvent>(OnShotAttempted);
+        SubscribeLocalEvent<VenatorCrossbowComponent, AttemptShootEvent>(OnAttemptShoot);
         SubscribeLocalEvent<VenatorBlessedStakeComponent, ProjectileHitEvent>(OnBlessedStakeHit);
     }
 
 
-    private void OnShotAttempted(Entity<VenatorCrossbowComponent> ent, ref ShotAttemptedEvent args)
+    private void OnAttemptShoot(Entity<VenatorCrossbowComponent> ent, ref AttemptShootEvent args)
     {
         if (ent.Comp.ReloadAt is { } reloadAt && _timing.CurTime < reloadAt)
-            args.Cancel();
+        {
+            args.Cancelled = true;
+            args.Message = "venator-reloading";
+        }
     }
 
     public override void Update(float frameTime)

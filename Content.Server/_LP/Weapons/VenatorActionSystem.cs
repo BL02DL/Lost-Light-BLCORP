@@ -244,7 +244,7 @@ public sealed partial class VenatorActionSystem : EntitySystem
 
     private EntityUid? FindHeldVenator(BaseActionEvent args)
     {
-        if (args.Action.Comp.Container is { } provider && HasComp<VenatorCrossbowComponent>(provider))
+        if (args.Action.Comp.EntityIcon is { } provider && HasComp<VenatorCrossbowComponent>(provider))
             return provider;
 
         return FindHeldVenator(args.Performer);
@@ -259,7 +259,7 @@ public sealed partial class VenatorActionSystem : EntitySystem
             foreach (var actionUid in actions.Actions)
             {
                 if (!TryComp<ActionComponent>(actionUid, out var action) ||
-                    action.Container is not { } provider ||
+                    action.EntityIcon is not { } provider ||
                     !HasComp<VenatorCrossbowComponent>(provider) ||
                     !HasComp<VenatorComponent>(provider))
                     continue;

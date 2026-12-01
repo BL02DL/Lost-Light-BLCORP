@@ -8,8 +8,8 @@ public sealed partial class VenatorGrenadeActionEvent : WorldTargetActionEvent {
 /// <summary>Places a Hex-Lined Snap Trap at the selected map coordinates.</summary>
 public sealed partial class VenatorSnapTrapActionEvent : WorldTargetActionEvent { }
 
-/// <summary>Fires Gutshot at a selected entity.</summary>
-public sealed partial class VenatorGutshotActionEvent : EntityTargetActionEvent { }
+/// <summary>Creates the Venator's one-shot sawed-off Gutshot shotgun.</summary>
+public sealed partial class VenatorGutshotActionEvent : InstantActionEvent { }
 
 /// <summary>Empowers the next three stakes with Ira Domini.</summary>
 public sealed partial class VenatorIraDominiActionEvent : InstantActionEvent { }

@@ -89,5 +89,5 @@ public sealed class VenatorUpgradeWindow : DefaultWindow
         VenatorUpgrade.LingeringConsecration or VenatorUpgrade.WallPin or
             VenatorUpgrade.SnapTrapReveal or VenatorUpgrade.IraDominiPiercing or VenatorUpgrade.BlessedReload => 2,
         _ => 3,
-    }
+    };
 }

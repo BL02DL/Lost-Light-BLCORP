@@ -1,5 +1,10 @@
 using Content.Shared._LP.Venator.Components;
 using Robust.Shared.Timing;
+using Content.Shared.Weapons.Ranged.Events;
+using Content.Shared.Projectiles;
+using Content.Shared.Damage.Prototypes;
+using Robust.Shared.Prototypes;
+using Content.Shared.FixedPoint;
 
 namespace Content.Server._LP.Weapons;
 
@@ -10,6 +15,7 @@ namespace Content.Server._LP.Weapons;
 public sealed class VenatorCrossbowSystem : EntitySystem
 {
     [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly IPrototypeManager _prototypes = default!;
 
     /// <summary>
     /// Attempts to consume one stake. Returns its zero-based index and whether it is blessed.

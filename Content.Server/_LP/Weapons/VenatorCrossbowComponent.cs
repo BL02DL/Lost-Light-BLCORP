@@ -49,4 +49,5 @@ public sealed partial class VenatorGutshotShotgunComponent : Component
 public sealed partial class VenatorGutshotPelletComponent : Component
 {
     public EntityUid Weapon;
+    public EntityUid? Shooter;
 }

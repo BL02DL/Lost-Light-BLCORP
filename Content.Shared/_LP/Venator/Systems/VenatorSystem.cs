@@ -149,7 +149,6 @@ public sealed partial class VenatorSystem : EntitySystem
         return true;
     }
 
-
     /// <summary>Adds one progression point to the weapon.</summary>
     public bool GrantUpgradePoint(EntityUid uid, int amount = 1)
     {

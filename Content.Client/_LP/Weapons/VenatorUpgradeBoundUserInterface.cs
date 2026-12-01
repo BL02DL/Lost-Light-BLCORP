@@ -44,7 +44,7 @@ public sealed class VenatorUpgradeWindow : DefaultWindow
     public VenatorUpgradeWindow()
     {
         Title = Loc.GetString("venator-upgrade-menu");
-        MinSize = new Vector2(460, 420);
+        MinSize = SetSize = new Vector2(460, 420);
         _summary = new Label();
         _entries = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 8, HorizontalExpand = true };
         var scroll = new ScrollContainer { VerticalExpand = true, HorizontalExpand = true };

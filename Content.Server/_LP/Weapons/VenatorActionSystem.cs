@@ -22,15 +22,17 @@ using System.Numerics;
 namespace Content.Server._LP.Weapons;
 
 /// <summary>Resolves the three targeted Venator abilities on the server.</summary>
-public sealed class VenatorActionSystem : EntitySystem
+public sealed partial class VenatorActionSystem : EntitySystem
 {
-    [Dependency] private readonly VenatorSystem _venator = default!;
-    [Dependency] private readonly DamageableSystem _damageable = default!;
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly SharedStunSystem _stun = default!;
-    [Dependency] private readonly ThrowingSystem _throwing = default!;
-    [Dependency] private readonly GunSystem _guns = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    private static readonly ProtoId<DamageTypePrototype> PiercingDamageType = "Piercing";
+
+    [Dependency] private VenatorSystem _venator = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private SharedStunSystem _stun = default!;
+    [Dependency] private ThrowingSystem _throwing = default!;
+    [Dependency] private GunSystem _guns = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     public override void Initialize()
     {
@@ -159,7 +161,7 @@ public sealed class VenatorActionSystem : EntitySystem
                             _timing.CurTime < revealed.ExpiresAt;
         }
 
-        var piercing = _prototypes.Index<DamageTypePrototype>("Piercing");
+        var piercing = _prototypes.Index(PiercingDamageType);
         var damageAmount = 60 + impactBonus;
         if (revealedBonus)
             damageAmount = (int) (damageAmount * 1.3f);
@@ -203,8 +205,8 @@ public sealed class VenatorActionSystem : EntitySystem
 
     private bool TryConsume(BaseActionEvent args, VenatorAbility ability)
     {
-        if (Transform(args.Action.Owner).ParentUid is not { } weapon ||
-            !_venator.TryBeginAbility(weapon, ability) ||
+        var weapon = Transform(args.Action.Owner).ParentUid;
+        if (!_venator.TryBeginAbility(weapon, ability) ||
             !TryComp<VenatorComponent>(weapon, out var venator))
             return false;
 

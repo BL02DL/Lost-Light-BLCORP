@@ -3,6 +3,11 @@ using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Robust.Shared.Physics.Events;
 using Content.Shared.Stunnable;
+using Content.Shared.Damage;
+using Content.Shared.Damage.Prototypes;
+using Content.Shared.Damage.Systems;
+using Content.Shared.FixedPoint;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.Server._LP.Weapons;
@@ -16,6 +21,8 @@ public sealed class VenatorFieldAbilitySystem : EntitySystem
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly SharedExplosionSystem _explosions = default!;
     [Dependency] private readonly SharedStunSystem _stun = default!;
+    [Dependency] private readonly DamageableSystem _damageable = default!;
+    [Dependency] private readonly IPrototypeManager _prototypes = default!;
 
     public override void Initialize()
     {
@@ -32,18 +39,22 @@ public sealed class VenatorFieldAbilitySystem : EntitySystem
 
     private void OnTrapMapInit(Entity<VenatorSnapTrapComponent> ent, ref MapInitEvent args)
     {
+        ent.Comp.ArmedAt = _timing.CurTime + ent.Comp.ArmDelay;
         ent.Comp.ExpiresAt = _timing.CurTime + ent.Comp.Lifetime;
     }
 
     private void OnTrapCollide(Entity<VenatorSnapTrapComponent> ent, ref StartCollideEvent args)
     {
-        if (ent.Comp.Consumed || args.OtherEntity == ent.Owner || args.OtherEntity == ent.Comp.Placer)
+        if (ent.Comp.Consumed || _timing.CurTime < ent.Comp.ArmedAt || args.OtherEntity == ent.Owner || args.OtherEntity == ent.Comp.Placer)
             return;
 
         if (!TryComp<MobStateComponent>(args.OtherEntity, out var mob) || mob.CurrentState != MobState.Alive)
             return;
 
         ent.Comp.Consumed = true;
+        var holy = _prototypes.Index<DamageTypePrototype>("Holy");
+        _damageable.TryChangeDamage(args.OtherEntity,
+            new DamageSpecifier(holy, FixedPoint2.New(ent.Comp.Damage)), origin: ent.Comp.Placer);
         _stun.TryAddStunDuration(args.OtherEntity, ent.Comp.RootDuration);
         QueueDel(ent.Owner);
     }

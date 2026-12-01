@@ -81,6 +81,7 @@ public sealed partial class VenatorSnapTrapComponent : Component
 public sealed partial class VenatorRevealedComponent : Component
 {
     public TimeSpan ExpiresAt;
+    public bool WasStealthed;
 }
 
 

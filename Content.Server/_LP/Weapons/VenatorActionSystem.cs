@@ -14,6 +14,7 @@ using Content.Shared.Weapons.Ranged.Components;
 using Content.Server.Weapons.Ranged.Systems;
 using Robust.Shared.Timing;
 using Robust.Shared.Prototypes;
+using System.Numerics;
 
 namespace Content.Server._LP.Weapons;
 
@@ -78,22 +79,30 @@ public sealed class VenatorActionSystem : EntitySystem
         if (!TryConsume(args, VenatorAbility.Gutshot))
             return;
 
-        var upgrade = 0;
         var impactBonus = 0;
         var wallPinBonus = 0d;
+        var revealedBonus = false;
         if (Transform(args.Action.Owner).ParentUid is { } weapon && TryComp<VenatorComponent>(weapon, out var venator))
         {
-            upgrade = venator.UpgradeLevel;
             if (venator.UnlockedUpgrades.Contains(VenatorUpgrade.GutshotImpact))
                 impactBonus = 15;
             if (venator.UnlockedUpgrades.Contains(VenatorUpgrade.WallPin))
                 wallPinBonus = 1.0;
+            revealedBonus = venator.UnlockedUpgrades.Contains(VenatorUpgrade.SnapTrapReveal) &&
+                            TryComp<VenatorRevealedComponent>(args.Target, out var revealed) &&
+                            _timing.CurTime < revealed.ExpiresAt;
         }
 
         var piercing = _prototypes.Index<DamageTypePrototype>("Piercing");
-        var damage = new DamageSpecifier(piercing, FixedPoint2.New(32 + upgrade * 5 + impactBonus));
+        var damageAmount = 60 + impactBonus;
+        if (revealedBonus)
+            damageAmount = (int) (damageAmount * 1.3f);
+        var damage = new DamageSpecifier(piercing, FixedPoint2.New(damageAmount));
         _damageable.TryChangeDamage(args.Target, damage, origin: args.Performer);
-        _stun.TryAddStunDuration(args.Target, TimeSpan.FromSeconds(0.35 + upgrade * 0.1 + wallPinBonus));
+        var direction = Transform(args.Target).Coordinates.Position - Transform(args.Performer).Coordinates.Position;
+        if (direction.LengthSquared() > 0.001f)
+            _throwing.TryThrow(args.Target, Vector2.Normalize(direction), baseThrowSpeed: 7f, user: args.Performer, pushbackRatio: 0f);
+        _stun.TryAddStunDuration(args.Target, TimeSpan.FromSeconds(0.35 + wallPinBonus));
     }
 
     private void OnIraDomini(VenatorIraDominiActionEvent args)

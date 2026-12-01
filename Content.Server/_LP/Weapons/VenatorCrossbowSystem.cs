@@ -14,7 +14,7 @@ using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Robust.Shared.Physics.Events;
 using Content.Shared.Weapons.Ranged.Components;
-using Content.Shared.Weapons.Ranged.Systems;
+using Content.Server.Weapons.Ranged.Systems;
 
 namespace Content.Server._LP.Weapons;
 
@@ -27,7 +27,7 @@ public sealed class VenatorCrossbowSystem : EntitySystem
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly IPrototypeManager _prototypes = default!;
     [Dependency] private readonly DamageableSystem _damageable = default!;
-    [Dependency] private readonly SharedGunSystem _guns = default!;
+    [Dependency] private readonly GunSystem _guns = default!;
     [Dependency] private readonly MobThresholdSystem _thresholds = default!;
 
     public override void Initialize()

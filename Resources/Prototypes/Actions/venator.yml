@@ -18,7 +18,7 @@
   description: venator-gutshot-desc
   components:
   - type: Action
-    icon: { sprite: Objects/Weapons/Guns/Projectiles/arrows.rsi, state: tip }
+    icon: { sprite: Objects/Weapons/Guns/Shotguns/sawn.rsi, state: icon }
   - type: InstantAction
     event: !type:VenatorGutshotActionEvent
 

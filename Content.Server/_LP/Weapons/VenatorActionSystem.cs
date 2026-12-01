@@ -246,8 +246,6 @@ public sealed partial class VenatorActionSystem : EntitySystem
 
         venator.IraDominiStakesRemaining = 3;
         venator.IraDominiLoaded = true;
-        venator.IraDominiBlessed = false;
-        venator.IraDominiStakeIndex = 0;
         venator.IraDominiExpiresAt = _timing.CurTime + TimeSpan.FromSeconds(15);
         args.Handled = true;
         args.Cooldown = venator.IraDominiReadyAt > _timing.CurTime

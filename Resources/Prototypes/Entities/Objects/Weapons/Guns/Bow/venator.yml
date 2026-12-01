@@ -91,6 +91,8 @@
     radius: 1.5
     energy: 2.5
     netsync: false
+  - type: TimedDespawn
+    lifetime: 10
 
 - type: entity
   id: VenatorConsecratingGrenade

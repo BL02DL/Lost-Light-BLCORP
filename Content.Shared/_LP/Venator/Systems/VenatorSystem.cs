@@ -173,7 +173,8 @@ public sealed partial class VenatorSystem : EntitySystem
     /// </summary>
     public bool TryPurchaseUpgrade(EntityUid uid, VenatorUpgrade upgrade)
     {
-        if (!TryComp<VenatorComponent>(uid, out var venator) ||
+        if (!Enum.IsDefined(typeof(VenatorUpgrade), upgrade) ||
+            !TryComp<VenatorComponent>(uid, out var venator) ||
             venator.UpgradePoints <= 0 ||
             venator.UnlockedUpgrades.Contains(upgrade))
             return false;

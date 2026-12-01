@@ -131,6 +131,15 @@
     lifetime: 30
 
 - type: entity
+  id: VenatorGutshotShell
+  parent: BaseShellShotgun
+  name: venator-gutshot-shell-name
+  description: venator-gutshot-shell-desc
+  components:
+  - type: CartridgeAmmo
+    proto: PelletShotgunSpread
+
+- type: entity
   id: VenatorGutshotShotgun
   parent: WeaponShotgunSawn
   name: venator-gutshot-shotgun-name
@@ -155,7 +164,7 @@
       path: /Audio/Weapons/Guns/Gunshots/shotgun.ogg
   - type: BallisticAmmoProvider
     capacity: 1
-    proto: ShellShotgun
+    proto: VenatorGutshotShell
     soundInsert:
       path: /Audio/Weapons/Guns/MagIn/shotgun_insert.ogg
   - type: VenatorGutshotShotgun

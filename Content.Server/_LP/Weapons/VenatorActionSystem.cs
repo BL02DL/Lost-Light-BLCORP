@@ -12,6 +12,7 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Projectiles;
+using Content.Shared.Mobs.Components;
 using Content.Shared.Stunnable;
 using Content.Shared.Throwing;
 using Content.Server.Weapons.Ranged.Systems;
@@ -23,7 +24,7 @@ using System.Numerics;
 
 namespace Content.Server._LP.Weapons;
 
-/// <summary>Resolves the three targeted Venator abilities on the server.</summary>
+/// <summary>Resolves Venator's server-authoritative weapon abilities.</summary>
 public sealed partial class VenatorActionSystem : EntitySystem
 {
     [Dependency] private VenatorSystem _venator = default!;
@@ -164,7 +165,8 @@ public sealed partial class VenatorActionSystem : EntitySystem
 
     private void OnGutshotPelletHit(Entity<VenatorGutshotPelletComponent> ent, ref ProjectileHitEvent args)
     {
-        if (!TryComp<VenatorComponent>(ent.Comp.Weapon, out var venator))
+        if (!HasComp<MobStateComponent>(args.Target) ||
+            !TryComp<VenatorComponent>(ent.Comp.Weapon, out var venator))
             return;
 
         if (venator.UnlockedUpgrades.Contains(VenatorUpgrade.SnapTrapReveal) &&

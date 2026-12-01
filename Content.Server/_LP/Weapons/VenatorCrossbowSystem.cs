@@ -118,33 +118,24 @@ public sealed class VenatorCrossbowSystem : EntitySystem
 
     private void OnBlessedStakeHit(Entity<VenatorBlessedStakeComponent> ent, ref ProjectileHitEvent args)
     {
-        if (!HasComp<MobStateComponent>(args.Target) ||
-            !_thresholds.TryGetThresholdForState(args.Target, MobState.Critical, out var criticalThreshold) ||
-            criticalThreshold is null)
+        if (!TryComp<DamageableComponent>(args.Target, out var damageable) ||
+            !_thresholds.TryGetThresholdForState(args.Target, MobState.Dead, out var maximumHealth) ||
+            maximumHealth is null ||
+            maximumHealth.Value <= FixedPoint2.Zero)
             return;
 
-        var executionThreshold = criticalThreshold.Value;
-        var executionDamage = 100;
-        if (TryComp<ProjectileComponent>(ent.Owner, out var projectile) &&
-            projectile.Weapon is { } weapon &&
-            TryComp<VenatorComponent>(weapon, out var venator) &&
-            venator.UnlockedUpgrades.Contains(VenatorUpgrade.IraDominiExecution))
-        {
-            executionDamage = 160;
-        }
-
-        // ProjectileHitEvent is raised before the normal projectile damage is applied.
-        // Include that pending hit when checking whether the blessed stake crosses the critical threshold.
-        if (!TryComp<DamageableComponent>(args.Target, out var damageable))
-            return;
-
+        // Ira Domini checks the target's remaining health after the blessed stake's
+        // normal hit. If it leaves the target at or below 8%, deal an additional
+        // pure Holy-damage packet equal to 8% of maximum health.
         var projectedDamage = _damageable.GetTotalDamage((args.Target, damageable)) + args.Damage.GetTotal();
-        if (projectedDamage < executionThreshold)
+        var executeThreshold = maximumHealth.Value * FixedPoint2.New(0.92);
+        if (projectedDamage < executeThreshold)
             return;
 
-        var piercing = _prototypes.Index<DamageTypePrototype>("Piercing").ID;
-        args.Damage.DamageDict[piercing] =
-            args.Damage.DamageDict.GetValueOrDefault(piercing) + FixedPoint2.New(executionDamage);
+        var holy = _prototypes.Index<DamageTypePrototype>("Holy").ID;
+        var executeDamage = maximumHealth.Value * FixedPoint2.New(0.08);
+        args.Damage.DamageDict[holy] =
+            args.Damage.DamageDict.GetValueOrDefault(holy) + executeDamage;
     }
 
     /// <summary>

@@ -74,12 +74,32 @@ public sealed class VenatorCrossbowSystem : EntitySystem
             return;
 
         TryCompleteReload(ent.Owner);
-        if (!TryFireStake(ent.Owner, out _, out var blessed) || !blessed)
+        if (!TryFireStake(ent.Owner, out _, out _))
+            return;
+
+        var empowered = false;
+        var blessed = false;
+        if (TryComp<VenatorComponent>(ent.Owner, out var venator) &&
+            venator.IraDominiLoaded &&
+            venator.IraDominiCharges > 0)
+        {
+            empowered = true;
+            blessed = venator.IraDominiCharges == 1;
+            venator.IraDominiCharges--;
+            venator.IraDominiStakeIndex++;
+            venator.IraDominiBlessed = blessed;
+            if (venator.IraDominiCharges <= 0)
+                venator.IraDominiLoaded = false;
+
+            Dirty(ent.Owner, venator);
+        }
+
+        if (!empowered)
             return;
 
         var bonusDamage = 28;
-        if (TryComp<VenatorComponent>(ent.Owner, out var venator) &&
-            venator.UnlockedUpgrades.Contains(VenatorUpgrade.IraDominiPiercing))
+        if (TryComp<VenatorComponent>(ent.Owner, out var upgraded) &&
+            upgraded.UnlockedUpgrades.Contains(VenatorUpgrade.IraDominiPiercing))
             bonusDamage += 20;
 
         var piercing = _prototypes.Index<DamageTypePrototype>("Piercing").ID;
@@ -90,11 +110,11 @@ public sealed class VenatorCrossbowSystem : EntitySystem
 
             projectile.Damage.DamageDict[piercing] =
                 projectile.Damage.DamageDict.GetValueOrDefault(piercing) + FixedPoint2.New(bonusDamage);
-            AddComp<VenatorBlessedStakeComponent>(projectileUid);
+            if (blessed)
+                AddComp<VenatorBlessedStakeComponent>(projectileUid);
             Dirty(projectileUid, projectile);
         }
     }
-
 
     private void OnBlessedStakeHit(Entity<VenatorBlessedStakeComponent> ent, ref ProjectileHitEvent args)
     {
@@ -148,7 +168,7 @@ public sealed class VenatorCrossbowSystem : EntitySystem
 
         stakeIndex = crossbow.ShotsFired;
         crossbow.ShotsFired++;
-        blessed = crossbow.ShotsFired == crossbow.ShotsPerLoad;
+        blessed = false;
 
         if (blessed)
         {

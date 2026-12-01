@@ -68,26 +68,26 @@ public sealed partial class VenatorSystem : EntitySystem
         switch (ability)
         {
             case VenatorAbility.ConsecratingGrenade:
-                if (!TryConsumeCharge(ability, venator.UpgradeLevel, now,
+                if (!TryConsumeCharge(ability, now,
                         ref venator.ConsecratingGrenadeCharges, ref venator.ConsecratingGrenadeReadyAt))
                     return false;
                 break;
 
             case VenatorAbility.Gutshot:
-                if (!TryConsumeCharge(ability, venator.UpgradeLevel, now,
+                if (!TryConsumeCharge(ability, now,
                         ref venator.GutshotCharges, ref venator.GutshotReadyAt))
                     return false;
                 break;
 
             case VenatorAbility.HexLinedSnapTrap:
                 var extraTrapCapacity = venator.UnlockedUpgrades.Contains(VenatorUpgrade.SnapTrapCapacity) ? 1 : 0;
-                if (!TryConsumeCharge(ability, venator.UpgradeLevel, now,
+                if (!TryConsumeCharge(ability, now,
                         ref venator.SnapTrapCharges, ref venator.SnapTrapReadyAt, extraTrapCapacity))
                     return false;
                 break;
 
             case VenatorAbility.IraDomini:
-                if (!TryConsumeCharge(ability, venator.UpgradeLevel, now,
+                if (!TryConsumeCharge(ability, now,
                         ref venator.IraDominiCharges, ref venator.IraDominiReadyAt))
                     return false;
                 break;
@@ -109,17 +109,17 @@ public sealed partial class VenatorSystem : EntitySystem
         switch (ability)
         {
             case VenatorAbility.ConsecratingGrenade:
-                venator.ConsecratingGrenadeCharges = Math.Min(venator.ConsecratingGrenadeCharges + amount, GetMaxCharges(ability, venator.UpgradeLevel));
+                venator.ConsecratingGrenadeCharges = Math.Min(venator.ConsecratingGrenadeCharges + amount, GetMaxCharges(ability));
                 break;
             case VenatorAbility.Gutshot:
-                venator.GutshotCharges = Math.Min(venator.GutshotCharges + amount, GetMaxCharges(ability, venator.UpgradeLevel));
+                venator.GutshotCharges = Math.Min(venator.GutshotCharges + amount, GetMaxCharges(ability));
                 break;
             case VenatorAbility.HexLinedSnapTrap:
-                var trapMaximum = GetMaxCharges(ability, venator.UpgradeLevel) + (venator.UnlockedUpgrades.Contains(VenatorUpgrade.SnapTrapCapacity) ? 1 : 0);
+                var trapMaximum = GetMaxCharges(ability) + (venator.UnlockedUpgrades.Contains(VenatorUpgrade.SnapTrapCapacity) ? 1 : 0);
                 venator.SnapTrapCharges = Math.Min(venator.SnapTrapCharges + amount, trapMaximum);
                 break;
             case VenatorAbility.IraDomini:
-                venator.IraDominiCharges = Math.Min(venator.IraDominiCharges + amount, GetMaxCharges(ability, venator.UpgradeLevel));
+                venator.IraDominiCharges = Math.Min(venator.IraDominiCharges + amount, GetMaxCharges(ability));
                 break;
         }
 
@@ -136,13 +136,13 @@ public sealed partial class VenatorSystem : EntitySystem
         if (next == venator.UpgradeLevel)
             return false;
 
-        var oldGrenadeMax = GetMaxCharges(VenatorAbility.ConsecratingGrenade, venator.UpgradeLevel);
+        var oldGrenadeMax = GetMaxCharges(VenatorAbility.ConsecratingGrenade);
         var extraTrapCapacity = venator.UnlockedUpgrades.Contains(VenatorUpgrade.SnapTrapCapacity) ? 1 : 0;
-        var oldTrapMax = GetMaxCharges(VenatorAbility.HexLinedSnapTrap, venator.UpgradeLevel) + extraTrapCapacity;
+        var oldTrapMax = GetMaxCharges(VenatorAbility.HexLinedSnapTrap) + extraTrapCapacity;
         venator.UpgradeLevel = next;
 
-        var newGrenadeMax = GetMaxCharges(VenatorAbility.ConsecratingGrenade, next);
-        var newTrapMax = GetMaxCharges(VenatorAbility.HexLinedSnapTrap, next) + extraTrapCapacity;
+        var newGrenadeMax = GetMaxCharges(VenatorAbility.ConsecratingGrenade);
+        var newTrapMax = GetMaxCharges(VenatorAbility.HexLinedSnapTrap) + extraTrapCapacity;
         venator.ConsecratingGrenadeCharges = Math.Min(newGrenadeMax, venator.ConsecratingGrenadeCharges + Math.Max(0, newGrenadeMax - oldGrenadeMax));
         venator.SnapTrapCharges = Math.Min(newTrapMax, venator.SnapTrapCharges + Math.Max(0, newTrapMax - oldTrapMax));
         Dirty(uid, venator);
@@ -215,7 +215,7 @@ public sealed partial class VenatorSystem : EntitySystem
 
         // Spending the last full charge starts its regeneration timer.
         if (charges < maximum && readyAt <= now)
-            readyAt = now + GetCooldown(ability, upgradeLevel);
+            readyAt = now + GetCooldown(ability);
 
         return true;
     }

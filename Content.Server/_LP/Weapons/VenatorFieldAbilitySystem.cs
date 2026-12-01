@@ -1,4 +1,5 @@
 using Content.Shared.Explosion.EntitySystems;
+using Content.Shared._LP.Venator;
 using Content.Shared._LP.Venator.Components;
 using Content.Shared._LP.Venator.Systems;
 using Content.Shared.Mobs;

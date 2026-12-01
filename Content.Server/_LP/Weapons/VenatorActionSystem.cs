@@ -175,8 +175,8 @@ public sealed partial class VenatorActionSystem : EntitySystem
 
     private void OnIraDomini(VenatorIraDominiActionEvent args)
     {
-        if (Transform(args.Action.Owner).ParentUid is not { } weapon ||
-            !TryComp<VenatorComponent>(weapon, out var venator) ||
+        var weapon = Transform(args.Action.Owner).ParentUid;
+        if (!TryComp<VenatorComponent>(weapon, out var venator) ||
             !TryConsume(args, VenatorAbility.IraDomini))
             return;
 

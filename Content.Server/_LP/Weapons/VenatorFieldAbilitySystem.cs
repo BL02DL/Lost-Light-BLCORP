@@ -167,7 +167,6 @@ public sealed partial class VenatorFieldAbilitySystem : EntitySystem
         }
 
         var burningTargets = EntityQueryEnumerator<VenatorBurningComponent>();
-        var holy = _prototypes.Index(HolyDamageType);
         while (burningTargets.MoveNext(out var burningUid, out var burning))
         {
             if (now >= burning.ExpiresAt)

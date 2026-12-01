@@ -138,10 +138,10 @@ public sealed class VenatorSystem : EntitySystem
         var requiredRank = upgrade switch
         {
             VenatorUpgrade.ConsecratingBlast or VenatorUpgrade.GutshotImpact or
-                VenatorUpgrade.SnapTrapCapacity or VenatorUpgrade.IraDominiPiercing => 1,
+                VenatorUpgrade.SnapTrapCapacity => 1,
             VenatorUpgrade.LingeringConsecration or VenatorUpgrade.WallPin or
-                VenatorUpgrade.SnapTrapReveal or VenatorUpgrade.IraDominiExecution => 2,
-            VenatorUpgrade.BlessedReload => 3,
+                VenatorUpgrade.SnapTrapReveal or VenatorUpgrade.IraDominiPiercing or VenatorUpgrade.BlessedReload => 2,
+            VenatorUpgrade.IraDominiExecution => 3,
             _ => int.MaxValue,
         };
 
@@ -189,10 +189,10 @@ public sealed class VenatorSystem : EntitySystem
     {
         var seconds = ability switch
         {
-            VenatorAbility.ConsecratingGrenade => 18d,
-            VenatorAbility.Gutshot => 10d,
-            VenatorAbility.HexLinedSnapTrap => 22d,
-            VenatorAbility.IraDomini => 30d,
+            VenatorAbility.ConsecratingGrenade => 25d,
+            VenatorAbility.Gutshot => 20d,
+            VenatorAbility.HexLinedSnapTrap => 8d,
+            VenatorAbility.IraDomini => 160d,
             _ => 0d,
         };
 

@@ -35,6 +35,9 @@ public sealed partial class VenatorComponent : Component
     public int IraDominiCharges = 1;
 
     [DataField, AutoNetworkedField]
+    public int IraDominiStakesRemaining;
+
+    [DataField, AutoNetworkedField]
     public bool IraDominiLoaded;
 
     [DataField, AutoNetworkedField]

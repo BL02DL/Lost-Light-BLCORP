@@ -19,6 +19,13 @@ public sealed partial class VenatorGrenadeComponent : Component
     [DataField]
     public string ExplosionType = "Default";
 
+    /// <summary>Whether the Lingering Consecration upgrade grants a delayed second blast.</summary>
+    [DataField]
+    public bool Lingering;
+
+    /// <summary>True after the initial blast has been queued.</summary>
+    public bool Detonated;
+
     public TimeSpan DetonateAt;
 }
 
@@ -39,6 +46,6 @@ public sealed partial class VenatorSnapTrapComponent : Component
 
     [DataField]
     public EntityUid? Placer;
-    
+
     public TimeSpan ExpiresAt;
 }

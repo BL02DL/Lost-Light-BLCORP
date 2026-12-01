@@ -3,6 +3,8 @@ using Content.Shared._LP.Venator.Events;
 using Content.Shared._LP.Venator.Components;
 using Content.Shared._LP.Venator.Systems;
 using Content.Shared.Actions;
+using Content.Shared.Verbs;
+using Robust.Shared.Localization;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Damage.Systems;
@@ -36,6 +38,52 @@ public sealed class VenatorActionSystem : EntitySystem
         SubscribeLocalEvent<VenatorSnapTrapActionEvent>(OnSnapTrap);
         SubscribeLocalEvent<VenatorGutshotActionEvent>(OnGutshot);
         SubscribeLocalEvent<VenatorIraDominiActionEvent>(OnIraDomini);
+        SubscribeLocalEvent<VenatorComponent, GetVerbsEvent<AlternativeVerb>>(OnGetUpgradeVerbs);
+    }
+
+    private void OnGetUpgradeVerbs(Entity<VenatorComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
+    {
+        if (!args.CanAccess || !args.CanInteract || args.Hands == null || ent.Comp.UpgradePoints <= 0)
+            return;
+
+        var upgrades = new[]
+        {
+            VenatorUpgrade.ConsecratingBlast,
+            VenatorUpgrade.GutshotImpact,
+            VenatorUpgrade.LingeringConsecration,
+            VenatorUpgrade.WallPin,
+            VenatorUpgrade.SnapTrapReveal,
+            VenatorUpgrade.IraDominiPiercing,
+            VenatorUpgrade.BlessedReload,
+            VenatorUpgrade.SnapTrapCapacity,
+            VenatorUpgrade.IraDominiExecution,
+        };
+
+        foreach (var upgrade in upgrades)
+        {
+            if (ent.Comp.UnlockedUpgrades.Contains(upgrade))
+                continue;
+
+            var requiredRank = upgrade switch
+            {
+                VenatorUpgrade.ConsecratingBlast or VenatorUpgrade.GutshotImpact => 1,
+                VenatorUpgrade.LingeringConsecration or VenatorUpgrade.WallPin or
+                    VenatorUpgrade.SnapTrapReveal or VenatorUpgrade.IraDominiPiercing or
+                    VenatorUpgrade.BlessedReload => 2,
+                _ => 3,
+            };
+
+            if (ent.Comp.UpgradeLevel < requiredRank)
+                continue;
+
+            var upgradeName = Loc.GetString($"venator-upgrade-{upgrade.ToString().ToLowerInvariant()}");
+            args.Verbs.Add(new AlternativeVerb
+            {
+                Text = Loc.GetString("venator-upgrade-purchase", ("upgrade", upgradeName), ("points", ent.Comp.UpgradePoints)),
+                Priority = 10,
+                Act = () => _venator.TryPurchaseUpgrade(ent.Owner, upgrade),
+            });
+        }
     }
 
     private void OnGrenade(VenatorGrenadeActionEvent args)

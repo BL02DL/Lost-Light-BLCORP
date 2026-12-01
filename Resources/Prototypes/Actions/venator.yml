@@ -40,3 +40,15 @@
     range: 7
   - type: WorldTargetAction
     event: !type:VenatorSnapTrapActionEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionVenatorIraDomini
+  name: Ira Domini
+  description: Consecrate the next three stakes. The final stake carries a lethal blessing.
+  components:
+  - type: Action
+    useDelay: 30
+    icon: { sprite: Objects/Weapons/Guns/Projectiles/arrows.rsi, state: tip }
+  - type: InstantAction
+    event: !type:VenatorIraDominiActionEvent

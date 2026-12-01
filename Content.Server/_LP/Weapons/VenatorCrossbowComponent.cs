@@ -43,3 +43,10 @@ public sealed partial class VenatorGutshotShotgunComponent : Component
 {
     public EntityUid Weapon;
 }
+
+/// <summary>Links a fired Gutshot pellet to the Venator upgrades that empowered it.</summary>
+[RegisterComponent]
+public sealed partial class VenatorGutshotPelletComponent : Component
+{
+    public EntityUid Weapon;
+}

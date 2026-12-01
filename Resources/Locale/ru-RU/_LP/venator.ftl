@@ -21,4 +21,4 @@ venator-upgrade-iradominipiercing = Пронзающие колышки
 venator-upgrade-blessedreload = Благословлённая перезарядка
 venator-upgrade-snaptrapcapacity = Дополнительная ловушка
 venator-upgrade-iradominiexecution = Казнь Ira Domini
-venator-examine-progression = Прогресс Венатора — ранг: { $rank }/3; убийств: { $kills }/15; очков улучшения: { $points }
+venator-examine-progression = Прогресс Венатора — ранг: { $rank }/3; благих деяний: { $deeds }/15; очков улучшения: { $points }

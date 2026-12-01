@@ -8,9 +8,9 @@ namespace Content.Shared._LP.Venator.Systems;
 /// Shared cooldown and progression rules for Venator.
 /// Call activation from the authoritative server input/action handler.
 /// </summary>
-public sealed class VenatorSystem : EntitySystem
+public sealed partial class VenatorSystem : EntitySystem
 {
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     public override void Initialize()
     {

@@ -20,6 +20,10 @@ using Robust.Server.GameObjects;
 using Robust.Shared.Map;
 using System.Numerics;
 using System.Linq;
+using Content.Server.Atmos.EntitySystems;
+using Content.Shared.Atmos.Components;
+using Robust.Server.Audio;
+using Robust.Shared.Audio;
 
 namespace Content.Server._LP.Weapons;
 
@@ -40,6 +44,8 @@ public sealed partial class VenatorFieldAbilitySystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private VenatorSystem _venator = default!;
     [Dependency] private UserInterfaceSystem _uiSystem = default!;
+    [Dependency] private FlammableSystem _flammable = default!;
+    [Dependency] private AudioSystem _audio = default!;
 
     public override void Initialize()
     {
@@ -91,6 +97,14 @@ public sealed partial class VenatorFieldAbilitySystem : EntitySystem
                 Vector2.DistanceSquared(center.Position, target.Position) > radiusSquared)
                 continue;
 
+            // Apply the station's real fire state as well as Venator's holy damage-over-time.
+            // Some mobs are fireproof/non-flammable; those still receive the consecrating burn.
+            if (TryComp<FlammableComponent>(targetUid, out var flammable))
+            {
+                _flammable.AdjustFireStacks(targetUid, 3f, flammable);
+                _flammable.Ignite(targetUid, grenadeUid, flammable, grenade.Thrower);
+            }
+
             var burning = EnsureComp<VenatorBurningComponent>(targetUid);
             burning.ExpiresAt = _timing.CurTime + grenade.BurnDuration;
             burning.NextDamageAt = _timing.CurTime + TimeSpan.FromSeconds(1);
@@ -108,17 +122,36 @@ public sealed partial class VenatorFieldAbilitySystem : EntitySystem
     }
 
 
-    private void UpdateUpgradeUi(EntityUid weapon)
+    private void UpdateUpgradeUi(EntityUid weapon, EntityUid? excludedTrap = null)
     {
         if (!TryComp<VenatorComponent>(weapon, out var venator) ||
             !_uiSystem.HasUi(weapon, VenatorUiKey.Key))
             return;
 
+        var trapCount = CountActiveTraps(weapon, excludedTrap);
+        var trapLimit = venator.UnlockedUpgrades.Contains(VenatorUpgrade.SnapTrapCapacity) ? 3 : 2;
         _uiSystem.SetUiState(weapon, VenatorUiKey.Key, new VenatorUpgradeMenuState(
             venator.UpgradeLevel,
             venator.ProgressionGoodDeeds,
             venator.UpgradePoints,
-            venator.UnlockedUpgrades.ToList()));
+            venator.UnlockedUpgrades.ToList(),
+            trapCount,
+            trapLimit));
+    }
+
+    private int CountActiveTraps(EntityUid weapon, EntityUid? excludedTrap = null)
+    {
+        var count = 0;
+        var query = EntityQueryEnumerator<VenatorSnapTrapComponent>();
+        while (query.MoveNext(out var uid, out var trap))
+        {
+            if (uid == excludedTrap || trap.Weapon != weapon || trap.Consumed)
+                continue;
+
+            count++;
+        }
+
+        return count;
     }
 
     private void OnTrapCollide(Entity<VenatorSnapTrapComponent> ent, ref StartCollideEvent args)
@@ -130,6 +163,7 @@ public sealed partial class VenatorFieldAbilitySystem : EntitySystem
             return;
 
         ent.Comp.Consumed = true;
+        _audio.PlayPvs(new SoundPathSpecifier("/Audio/Items/snap.ogg"), ent.Owner);
         var holy = _prototypes.Index(HolyDamageType);
         _damageable.TryChangeDamage(args.OtherEntity,
             new DamageSpecifier(holy, FixedPoint2.New(ent.Comp.Damage)), origin: ent.Comp.Placer);
@@ -147,7 +181,7 @@ public sealed partial class VenatorFieldAbilitySystem : EntitySystem
         if (ent.Comp.Weapon is { } weapon)
         {
             _venator.GrantUpgradePoint(weapon);
-            UpdateUpgradeUi(weapon);
+            UpdateUpgradeUi(weapon, ent.Owner);
         }
         QueueDel(ent.Owner);
     }
@@ -164,6 +198,7 @@ public sealed partial class VenatorFieldAbilitySystem : EntitySystem
                 continue;
 
             ApplyConsecratingBurn(uid, grenade);
+            _audio.PlayPvs(new SoundPathSpecifier("/Audio/Effects/Explosion/explosion1.ogg"), uid);
             _explosions.QueueExplosion(
                 uid,
                 grenade.ExplosionType,
@@ -210,7 +245,12 @@ public sealed partial class VenatorFieldAbilitySystem : EntitySystem
         while (traps.MoveNext(out var uid, out var trap))
         {
             if (now >= trap.ExpiresAt)
+            {
+                trap.Consumed = true;
+                if (trap.Weapon is { } weapon)
+                    UpdateUpgradeUi(weapon, uid);
                 QueueDel(uid);
+            }
         }
     }
 }

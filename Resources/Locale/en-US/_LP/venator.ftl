@@ -32,3 +32,6 @@ venator-gutshot-shotgun-name = Gutshot sawed-off
 venator-gutshot-shotgun-desc = A shortened Venator shotgun loaded with one sanctified shell.
 venator-stake-name = Sanctified stake
 venator-stake-desc = A heavy bolt engraved with devotional markings.
+venator-upgrade-rank-1 = Rank I — Initial blessings
+venator-upgrade-rank-2 = Rank II — Greater blessings
+venator-upgrade-rank-3 = Rank III — Master blessings

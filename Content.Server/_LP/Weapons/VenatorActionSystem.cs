@@ -189,7 +189,7 @@ public sealed class VenatorActionSystem : EntitySystem
         if (venator.UnlockedUpgrades.Contains(VenatorUpgrade.BlessedReload))
             venator.IraDominiReadyAt -= TimeSpan.FromSeconds(15);
 
-        venator.IraDominiCharges = 3;
+        venator.IraDominiStakesRemaining = 3;
         venator.IraDominiLoaded = true;
         venator.IraDominiBlessed = false;
         venator.IraDominiStakeIndex = 0;

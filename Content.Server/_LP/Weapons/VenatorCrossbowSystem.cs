@@ -1,0 +1,66 @@
+using Content.Shared._LP.Venator.Components;
+using Robust.Shared.Timing;
+
+namespace Content.Server._LP.Weapons;
+
+/// <summary>
+/// Server-authoritative magazine cycle for Ira Domini.
+/// The third stake is marked blessed and begins the long reload.
+/// </summary>
+public sealed class VenatorCrossbowSystem : EntitySystem
+{
+    [Dependency] private readonly IGameTiming _timing = default!;
+
+    /// <summary>
+    /// Attempts to consume one stake. Returns its zero-based index and whether it is blessed.
+    /// The caller is responsible for spawning the projectile and applying hit effects.
+    /// </summary>
+    public bool TryFireStake(EntityUid uid, out int stakeIndex, out bool blessed)
+    {
+        stakeIndex = -1;
+        blessed = false;
+
+        if (!TryComp<VenatorCrossbowComponent>(uid, out var crossbow))
+            return false;
+
+        var now = _timing.CurTime;
+        if (crossbow.ReloadAt is { } reloadAt && now < reloadAt)
+            return false;
+
+        if (crossbow.ShotsFired >= crossbow.ShotsPerLoad)
+            return false;
+
+        stakeIndex = crossbow.ShotsFired;
+        crossbow.ShotsFired++;
+        blessed = crossbow.ShotsFired == crossbow.ShotsPerLoad;
+
+        if (blessed)
+            crossbow.ReloadAt = now + TimeSpan.FromSeconds(crossbow.ReloadCooldown);
+
+        Dirty(uid, crossbow);
+        return true;
+    }
+
+    /// <summary>Completes the timed reload when the weapon is next interacted with.</summary>
+    public bool TryCompleteReload(EntityUid uid)
+    {
+        if (!TryComp<VenatorCrossbowComponent>(uid, out var crossbow) ||
+            crossbow.ReloadAt is not { } reloadAt ||
+            _timing.CurTime < reloadAt)
+            return false;
+
+        crossbow.ShotsFired = 0;
+        crossbow.ReloadAt = null;
+        Dirty(uid, crossbow);
+        return true;
+    }
+
+    public TimeSpan GetReloadRemaining(EntityUid uid)
+    {
+        if (!TryComp<VenatorCrossbowComponent>(uid, out var crossbow) ||
+            crossbow.ReloadAt is not { } reloadAt)
+            return TimeSpan.Zero;
+
+        return TimeSpan.FromTicks(Math.Max(0, (reloadAt - _timing.CurTime).Ticks));
+    }
+}

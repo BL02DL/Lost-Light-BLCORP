@@ -45,7 +45,7 @@
   description: venator-upgrade-menu-desc
   components:
   - type: Action
-    icon: { sprite: Objects/Specific/Medical/bible.rsi, state: icon }
+    icon: { sprite: Objects/Weapons/Guns/Projectiles/arrows.rsi, state: tip }
   - type: InstantAction
     event: !type:VenatorUpgradeMenuActionEvent
 

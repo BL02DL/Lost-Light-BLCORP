@@ -115,7 +115,7 @@ public sealed partial class VenatorCrossbowSystem : EntitySystem
         if (TryComp<VenatorComponent>(ent.Owner, out var upgraded))
         {
             // The Piercing node increases the empowered stakes' physical
-            // penetration damage; the Holy component remains reserved for blessed stakes.
+            // penetration damage; the pure-damage component is reserved for blessed stakes.
             if (upgraded.UnlockedUpgrades.Contains(VenatorUpgrade.IraDominiPiercing))
                 bonusDamage += 65;
             blessAll = upgraded.UnlockedUpgrades.Contains(VenatorUpgrade.IraDominiExecution);

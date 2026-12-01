@@ -82,9 +82,15 @@
     - state: tip
       color: gold
   - type: Projectile
+    deleteOnCollide: true
     damage:
       types:
         Piercing: 42
+  - type: PointLight
+    color: "#FFE7A3"
+    radius: 1.5
+    energy: 2.5
+    netsync: false
 
 - type: entity
   id: VenatorConsecratingGrenade
@@ -105,10 +111,10 @@
   description: venator-hex-lined-snap-trap-desc
   components:
   - type: Sprite
-    sprite: Objects/Weapons/Guns/Projectiles/arrows.rsi
+    sprite: Objects/Devices/mousetrap.rsi
+    drawdepth: SmallMobs
     layers:
-    - state: tip
-      color: darkred
+    - state: mousetraparmed
   - type: Fixtures
     fixtures:
       trap:

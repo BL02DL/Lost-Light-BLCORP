@@ -49,8 +49,8 @@
     reloadCooldown: 0.8
   - type: UserInterface
     interfaces:
-    - key: enum.VenatorUiKey.Key
-      type: VenatorUpgradeBoundUserInterface
+      enum.VenatorUiKey.Key:
+        type: VenatorUpgradeBoundUserInterface
   - type: ActionGrant
     actions:
     - ActionVenatorUpgradeMenu

@@ -36,3 +36,10 @@ public sealed partial class VenatorStakeComponent : Component
     public EntityUid Weapon;
     public bool KillAwarded;
 }
+
+/// <summary>Links a spawned Gutshot sawed-off to the Venator that produced it.</summary>
+[RegisterComponent]
+public sealed partial class VenatorGutshotShotgunComponent : Component
+{
+    public EntityUid Weapon;
+}

@@ -52,11 +52,13 @@
     - ActionVenatorConsecratingGrenade
     - ActionVenatorGutshot
     - ActionVenatorHexLinedSnapTrap
+    - ActionVenatorIraDomini
   - type: ItemActionGrant
     actions:
     - ActionVenatorConsecratingGrenade
     - ActionVenatorGutshot
     - ActionVenatorHexLinedSnapTrap
+    - ActionVenatorIraDomini
 
 - type: entity
   id: VenatorStake

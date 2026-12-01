@@ -260,6 +260,7 @@ public sealed partial class VenatorActionSystem : EntitySystem
             return;
 
         _stun.TryKnockdown(ent.Owner, TimeSpan.FromSeconds(1), force: true);
+        _audio.PlayPvs(new SoundPathSpecifier("/Audio/Effects/Footsteps/largethud.ogg"), ent.Owner);
         ent.Comp.WallPinExpiresAt = TimeSpan.Zero;
     }
 
@@ -283,6 +284,7 @@ public sealed partial class VenatorActionSystem : EntitySystem
 
         venator.IraDominiStakesRemaining = 3;
         venator.IraDominiLoaded = true;
+        _audio.PlayPvs(new SoundPathSpecifier("/Audio/Effects/holy.ogg"), weapon.Value);
         venator.IraDominiExpiresAt = _timing.CurTime + TimeSpan.FromSeconds(15);
         args.Handled = true;
         args.Cooldown = venator.IraDominiReadyAt > _timing.CurTime

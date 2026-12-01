@@ -121,7 +121,7 @@ public sealed class VenatorFieldAbilitySystem : EntitySystem
                 grenade.Intensity,
                 grenade.Slope,
                 grenade.MaxTileIntensity,
-                user: null,
+                user: grenade.Thrower,
                 addLog: false);
 
             QueueDel(uid);

@@ -22,7 +22,7 @@ public sealed partial class VenatorComponent : Component
     public int SnapTrapCharges = 1;
 
     [DataField, AutoNetworkedField]
-    public int IraDominiCharges;
+    public int IraDominiCharges = 1;
 
     [DataField, AutoNetworkedField]
     public bool IraDominiLoaded;

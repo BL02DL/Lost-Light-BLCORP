@@ -144,6 +144,10 @@
   components:
   - type: CartridgeAmmo
     proto: PelletShotgunSpread
+    soundEject:
+      collection: ShellEject
+  - type: TimedDespawn
+    lifetime: 0.25
 
 - type: entity
   id: VenatorGutshotShotgun

@@ -122,7 +122,7 @@ public sealed partial class VenatorCrossbowSystem : EntitySystem
         }
 
         var piercing = _prototypes.Index(PiercingDamageType).ID;
-        var holy = _prototypes.Index(PureDamageType).ID;
+        var pure = _prototypes.Index(PureDamageType).ID;
         foreach (var projectileUid in args.FiredProjectiles)
         {
             if (!TryComp<ProjectileComponent>(projectileUid, out var projectile))
@@ -132,8 +132,8 @@ public sealed partial class VenatorCrossbowSystem : EntitySystem
                 projectile.Damage.DamageDict.GetValueOrDefault(piercing) + FixedPoint2.New(bonusDamage);
             if (blessed || blessAll)
             {
-                projectile.Damage.DamageDict[holy] =
-                    projectile.Damage.DamageDict.GetValueOrDefault(holy) + FixedPoint2.New(blessedBonus);
+                projectile.Damage.DamageDict[pure] =
+                    projectile.Damage.DamageDict.GetValueOrDefault(pure) + FixedPoint2.New(blessedBonus);
                 AddComp<VenatorBlessedStakeComponent>(projectileUid);
             }
             Dirty(projectileUid, projectile);
@@ -150,16 +150,16 @@ public sealed partial class VenatorCrossbowSystem : EntitySystem
 
         // Ira Domini checks the target's remaining health after the blessed stake's
         // normal hit. If it leaves the target at or below 8%, deal an additional
-        // pure Holy-damage packet equal to 8% of maximum health.
+        // armor-bypassing pure-damage packet equal to 8% of maximum health.
         var projectedDamage = _damageable.GetTotalDamage((args.Target, damageable)) + args.Damage.GetTotal();
         var executeThreshold = maximumHealth.Value * FixedPoint2.New(0.92);
         if (projectedDamage < executeThreshold)
             return;
 
-        var holy = _prototypes.Index(HolyDamageType).ID;
+        var pure = _prototypes.Index(PureDamageType).ID;
         var executeDamage = maximumHealth.Value * FixedPoint2.New(0.08);
-        args.Damage.DamageDict[holy] =
-            args.Damage.DamageDict.GetValueOrDefault(holy) + executeDamage;
+        args.Damage.DamageDict[pure] =
+            args.Damage.DamageDict.GetValueOrDefault(pure) + executeDamage;
     }
 
     /// <summary>Records one successful ballistic shot in the three-stake magazine.</summary>

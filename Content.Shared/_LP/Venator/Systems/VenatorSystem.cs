@@ -12,10 +12,7 @@ public sealed partial class VenatorSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
 
-    public override void Initialize()
-    {
-        base.Initialize();
-    }
+    public override void Initialize() => base.Initialize();
 
     public override void Update(float frameTime)
     {
@@ -27,19 +24,19 @@ public sealed partial class VenatorSystem : EntitySystem
         {
             var changed = false;
             changed |= RegenerateCharge(ref venator.ConsecratingGrenadeCharges,
-                ref venator.ConsecratingGrenadeReadyAt, GetMaxCharges(VenatorAbility.ConsecratingGrenade, venator.UpgradeLevel),
-                GetCooldown(VenatorAbility.ConsecratingGrenade, venator.UpgradeLevel), now);
+                ref venator.ConsecratingGrenadeReadyAt, GetMaxCharges(VenatorAbility.ConsecratingGrenade),
+                GetCooldown(VenatorAbility.ConsecratingGrenade), now);
             changed |= RegenerateCharge(ref venator.GutshotCharges,
-                ref venator.GutshotReadyAt, GetMaxCharges(VenatorAbility.Gutshot, venator.UpgradeLevel),
-                GetCooldown(VenatorAbility.Gutshot, venator.UpgradeLevel), now);
-            var trapMaximum = GetMaxCharges(VenatorAbility.HexLinedSnapTrap, venator.UpgradeLevel) +
+                ref venator.GutshotReadyAt, GetMaxCharges(VenatorAbility.Gutshot),
+                GetCooldown(VenatorAbility.Gutshot), now);
+            var trapMaximum = GetMaxCharges(VenatorAbility.HexLinedSnapTrap) +
                 (venator.UnlockedUpgrades.Contains(VenatorUpgrade.SnapTrapCapacity) ? 1 : 0);
             changed |= RegenerateCharge(ref venator.SnapTrapCharges,
                 ref venator.SnapTrapReadyAt, trapMaximum,
-                GetCooldown(VenatorAbility.HexLinedSnapTrap, venator.UpgradeLevel), now);
+                GetCooldown(VenatorAbility.HexLinedSnapTrap), now);
             changed |= RegenerateCharge(ref venator.IraDominiCharges,
-                ref venator.IraDominiReadyAt, GetMaxCharges(VenatorAbility.IraDomini, venator.UpgradeLevel),
-                GetCooldown(VenatorAbility.IraDomini, venator.UpgradeLevel), now);
+                ref venator.IraDominiReadyAt, GetMaxCharges(VenatorAbility.IraDomini),
+                GetCooldown(VenatorAbility.IraDomini), now);
 
             if (changed)
                 Dirty(uid, venator);
@@ -190,14 +187,13 @@ public sealed partial class VenatorSystem : EntitySystem
         venator.UpgradePoints--;
         venator.UnlockedUpgrades.Add(upgrade);
         if (upgrade == VenatorUpgrade.SnapTrapCapacity)
-            venator.SnapTrapCharges = Math.Min(venator.SnapTrapCharges + 1, GetMaxCharges(VenatorAbility.HexLinedSnapTrap, venator.UpgradeLevel) + 1);
+            venator.SnapTrapCharges = Math.Min(venator.SnapTrapCharges + 1, GetMaxCharges(VenatorAbility.HexLinedSnapTrap) + 1);
         Dirty(uid, venator);
         return true;
     }
 
     private static bool TryConsumeCharge(
         VenatorAbility ability,
-        int upgradeLevel,
         TimeSpan now,
         ref int charges,
         ref TimeSpan readyAt,
@@ -205,11 +201,11 @@ public sealed partial class VenatorSystem : EntitySystem
     {
         // A stored charge can always be spent. The cooldown gates regeneration,
         // not activation; otherwise additional charges from rank upgrades are unusable.
-        var maximum = GetMaxCharges(ability, upgradeLevel) + extraMaximum;
+        var maximum = GetMaxCharges(ability) + extraMaximum;
         if (charges < maximum && now >= readyAt)
         {
             charges++;
-            readyAt = now + GetCooldown(ability, upgradeLevel);
+            readyAt = now + GetCooldown(ability);
         }
 
         if (charges <= 0)
@@ -224,7 +220,7 @@ public sealed partial class VenatorSystem : EntitySystem
         return true;
     }
 
-    public static TimeSpan GetCooldown(VenatorAbility ability, int upgradeLevel)
+    public static TimeSpan GetCooldown(VenatorAbility ability)
     {
         var seconds = ability switch
         {
@@ -238,9 +234,7 @@ public sealed partial class VenatorSystem : EntitySystem
         return TimeSpan.FromSeconds(seconds);
     }
 
-    public static int GetMaxCharges(VenatorAbility ability, int upgradeLevel)
-    {
-        return ability switch
+    public static int GetMaxCharges(VenatorAbility ability) => ability switch
         {
             VenatorAbility.ConsecratingGrenade => 1,
             VenatorAbility.Gutshot => 1,
@@ -248,5 +242,4 @@ public sealed partial class VenatorSystem : EntitySystem
             VenatorAbility.IraDomini => 1,
             _ => 0,
         };
-    }
 }

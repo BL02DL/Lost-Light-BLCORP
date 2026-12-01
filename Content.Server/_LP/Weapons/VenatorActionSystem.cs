@@ -10,6 +10,9 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Stunnable;
 using Content.Shared.Throwing;
+using Content.Shared.Weapons.Ranged.Components;
+using Content.Server.Weapons.Ranged.Systems;
+using Robust.Shared.Timing;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server._LP.Weapons;
@@ -22,6 +25,8 @@ public sealed class VenatorActionSystem : EntitySystem
     [Dependency] private readonly IPrototypeManager _prototypes = default!;
     [Dependency] private readonly SharedStunSystem _stun = default!;
     [Dependency] private readonly ThrowingSystem _throwing = default!;
+    [Dependency] private readonly GunSystem _guns = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
 
     public override void Initialize()
     {
@@ -34,6 +39,10 @@ public sealed class VenatorActionSystem : EntitySystem
 
     private void OnGrenade(VenatorGrenadeActionEvent args)
     {
+        if (Transform(args.Action.Owner).ParentUid is { } sourceWeapon &&
+            TryComp<VenatorComponent>(sourceWeapon, out var activeVenator) && activeVenator.IraDominiLoaded)
+            return;
+
         if (!TryConsume(args, VenatorAbility.ConsecratingGrenade))
             return;
 
@@ -89,17 +98,27 @@ public sealed class VenatorActionSystem : EntitySystem
 
     private void OnIraDomini(VenatorIraDominiActionEvent args)
     {
-        if (!TryConsume(args, VenatorAbility.IraDomini))
+        if (Transform(args.Action.Owner).ParentUid is not { } weapon ||
+            !TryComp<VenatorComponent>(weapon, out var venator) ||
+            !TryConsume(args, VenatorAbility.IraDomini))
             return;
 
-        if (Transform(args.Action.Owner).ParentUid is not { } weapon ||
-            !TryComp<VenatorComponent>(weapon, out var venator))
-            return;
+        if (TryComp<VenatorCrossbowComponent>(weapon, out var crossbow))
+        {
+            crossbow.ShotsFired = 0;
+            crossbow.ReloadAt = null;
+            if (TryComp<BallisticAmmoProviderComponent>(weapon, out var ammo))
+                _guns.RefillBallisticAmmo((weapon, ammo));
+        }
+
+        if (venator.UnlockedUpgrades.Contains(VenatorUpgrade.BlessedReload))
+            venator.IraDominiReadyAt -= TimeSpan.FromSeconds(15);
 
         venator.IraDominiCharges = 3;
         venator.IraDominiLoaded = true;
         venator.IraDominiBlessed = false;
         venator.IraDominiStakeIndex = 0;
+        venator.IraDominiExpiresAt = _timing.CurTime + TimeSpan.FromSeconds(15);
         Dirty(weapon, venator);
     }
 

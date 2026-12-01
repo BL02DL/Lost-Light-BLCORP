@@ -60,3 +60,11 @@ public sealed partial class VenatorSnapTrapComponent : Component
 
     public TimeSpan ExpiresAt;
 }
+
+
+/// <summary>Marks a target revealed by a Venator snap trap until the expiry time.</summary>
+[RegisterComponent]
+public sealed partial class VenatorRevealedComponent : Component
+{
+    public TimeSpan ExpiresAt;
+}

@@ -3,6 +3,7 @@ using Content.Shared._LP.Venator.Events;
 using Content.Shared._LP.Venator.Components;
 using Content.Shared._LP.Venator.Systems;
 using Content.Shared.Actions;
+using Content.Shared.Actions.Components;
 using Content.Shared.Examine;
 using Content.Shared.UserInterface;
 using Robust.Shared.Localization;
@@ -184,6 +185,23 @@ public sealed partial class VenatorActionSystem : EntitySystem
 
     private EntityUid? FindHeldVenator(EntityUid performer)
     {
+        // The ActionsComponent contains actions granted by currently held items.
+        // Their ActionComponent.Container points back to the granting item.
+        if (TryComp<ActionsComponent>(performer, out var actions))
+        {
+            foreach (var actionUid in actions.Actions)
+            {
+                if (!TryComp<ActionComponent>(actionUid, out var action) ||
+                    action.Container is not { } provider ||
+                    !HasComp<VenatorCrossbowComponent>(provider) ||
+                    !HasComp<VenatorComponent>(provider))
+                    continue;
+
+                return provider;
+            }
+        }
+
+        // Fallback for hand layouts where the item is parented directly to the user.
         foreach (var child in Transform(performer).ChildEntities)
         {
             if (HasComp<VenatorCrossbowComponent>(child) && HasComp<VenatorComponent>(child))

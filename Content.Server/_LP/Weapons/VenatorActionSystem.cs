@@ -141,6 +141,10 @@ public sealed partial class VenatorActionSystem : EntitySystem
             pellet.Weapon = ent.Comp.Weapon;
             Dirty(projectileUid, projectile);
         }
+
+        // The Gutshot is a single-use ability weapon: consume the spawned
+        // sawed-off after its one loaded shell has been fired.
+        QueueDel(ent.Owner);
     }
 
     private void OnGutshotPelletHit(Entity<VenatorGutshotPelletComponent> ent, ref ProjectileHitEvent args)

@@ -25,14 +25,17 @@ namespace Content.Server._LP.Weapons;
 /// Server-authoritative magazine cycle for Ira Domini.
 /// Ira Domini empowers a three-stake magazine; the last stake is blessed.
 /// </summary>
-public sealed class VenatorCrossbowSystem : EntitySystem
+public sealed partial class VenatorCrossbowSystem : EntitySystem
 {
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly DamageableSystem _damageable = default!;
-    [Dependency] private readonly GunSystem _guns = default!;
-    [Dependency] private readonly MobThresholdSystem _thresholds = default!;
-    [Dependency] private readonly VenatorSystem _venator = default!;
+    private static readonly ProtoId<DamageTypePrototype> PiercingDamageType = "Piercing";
+    private static readonly ProtoId<DamageTypePrototype> HolyDamageType = "Holy";
+
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private GunSystem _guns = default!;
+    [Dependency] private MobThresholdSystem _thresholds = default!;
+    [Dependency] private VenatorSystem _venator = default!;
 
     public override void Initialize()
     {
@@ -83,7 +86,7 @@ public sealed class VenatorCrossbowSystem : EntitySystem
         }
     }
 
-    private void OnAmmoShot(Entity<VenatorCrossbowComponent> ent, AmmoShotEvent args)
+    private void OnAmmoShot(Entity<VenatorCrossbowComponent> ent, ref AmmoShotEvent args)
     {
         if (args.FiredProjectiles.Count == 0)
             return;
@@ -134,8 +137,8 @@ public sealed class VenatorCrossbowSystem : EntitySystem
             blessAll = upgraded.UnlockedUpgrades.Contains(VenatorUpgrade.IraDominiExecution);
         }
 
-        var piercing = _prototypes.Index<DamageTypePrototype>("Piercing").ID;
-        var holy = _prototypes.Index<DamageTypePrototype>("Holy").ID;
+        var piercing = _prototypes.Index(PiercingDamageType).ID;
+        var holy = _prototypes.Index(HolyDamageType).ID;
         foreach (var projectileUid in args.FiredProjectiles)
         {
             if (!TryComp<ProjectileComponent>(projectileUid, out var projectile))
@@ -200,7 +203,7 @@ public sealed class VenatorCrossbowSystem : EntitySystem
         if (projectedDamage < executeThreshold)
             return;
 
-        var holy = _prototypes.Index<DamageTypePrototype>("Holy").ID;
+        var holy = _prototypes.Index(HolyDamageType).ID;
         var executeDamage = maximumHealth.Value * FixedPoint2.New(0.08);
         args.Damage.DamageDict[holy] =
             args.Damage.DamageDict.GetValueOrDefault(holy) + executeDamage;

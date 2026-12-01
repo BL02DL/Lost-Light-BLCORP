@@ -35,7 +35,6 @@ public sealed partial class VenatorCrossbowSystem : EntitySystem
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private GunSystem _guns = default!;
     [Dependency] private MobThresholdSystem _thresholds = default!;
-    [Dependency] private VenatorSystem _venator = default!;
 
     public override void Initialize()
     {
@@ -89,12 +88,6 @@ public sealed partial class VenatorCrossbowSystem : EntitySystem
     {
         if (args.FiredProjectiles.Count == 0)
             return;
-
-        if (args.Shooter is { } shooter)
-        {
-            ent.Comp.LastShooter = shooter;
-            ent.Comp.LastShotAt = _timing.CurTime;
-        }
 
         TryCompleteReload(ent.Owner);
         if (!TryFireStake(ent.Owner, out _, out _))

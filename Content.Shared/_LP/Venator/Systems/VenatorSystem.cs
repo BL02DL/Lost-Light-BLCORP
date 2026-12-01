@@ -156,6 +156,12 @@ public sealed partial class VenatorSystem : EntitySystem
             return false;
 
         venator.UpgradePoints = Math.Min(venator.UpgradePoints + amount, 9);
+        venator.ProgressionGoodDeeds += amount;
+        var rank = venator.ProgressionGoodDeeds >= 15 ? 3 :
+            venator.ProgressionGoodDeeds >= 8 ? 2 :
+            venator.ProgressionGoodDeeds >= 3 ? 1 : 0;
+        if (rank > venator.UpgradeLevel)
+            SetUpgradeLevel(uid, rank);
         Dirty(uid, venator);
         return true;
     }

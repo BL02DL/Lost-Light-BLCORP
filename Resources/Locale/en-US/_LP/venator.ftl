@@ -46,3 +46,4 @@ venator-upgrade-iradominipiercing-desc = Increases the physical damage of empowe
 venator-upgrade-blessedreload-desc = Reduces Ira Domini's cooldown by 15 seconds.
 venator-upgrade-snaptrapcapacity-desc = Increases the snap trap's maximum charges by one.
 venator-upgrade-iradominiexecution-desc = All three Ira Domini stakes are blessed and gain the execution effect.
+damage-type-venator-pure = Venator pure damage

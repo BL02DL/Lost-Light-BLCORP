@@ -30,3 +30,5 @@ venator-upgrade-entry = { $upgrade } (requires rank { $rank })
 venator-upgrade-owned = { $upgrade } — unlocked
 venator-gutshot-shotgun-name = Gutshot sawed-off
 venator-gutshot-shotgun-desc = A shortened Venator shotgun loaded with one sanctified shell.
+venator-stake-name = Sanctified stake
+venator-stake-desc = A heavy bolt engraved with devotional markings.

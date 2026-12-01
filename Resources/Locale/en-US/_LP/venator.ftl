@@ -10,3 +10,14 @@ venator-consecrating-grenade-desc = Throw a consecrated explosive that burns ene
 venator-gutshot-desc = Fire a close-range blast that damages and knocks back a target.
 venator-hex-lined-snap-trap-desc = Place a hidden snare that damages, immobilizes, and reveals its first victim.
 venator-ira-domini-desc = Load three empowered stakes. The final stake is blessed and can execute weakened targets.
+
+venator-upgrade-purchase = Purchase upgrade: { $upgrade } (points: { $points })
+venator-upgrade-consecratingblast = Consecrated Blast
+venator-upgrade-gutshotimpact = Gutshot Impact
+venator-upgrade-lingeringconsecration = Lingering Consecration
+venator-upgrade-wallpin = Wall Pin
+venator-upgrade-snaptrapreveal = Snap Trap Reveal
+venator-upgrade-iradominipiercing = Ira Domini Piercing
+venator-upgrade-blessedreload = Blessed Reload
+venator-upgrade-snaptrapcapacity = Snap Trap Capacity
+venator-upgrade-iradominiexecution = Ira Domini Execution

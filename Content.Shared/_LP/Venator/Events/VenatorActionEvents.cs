@@ -10,3 +10,6 @@ public sealed partial class VenatorSnapTrapActionEvent : WorldTargetActionEvent 
 
 /// <summary>Fires Gutshot at a selected entity.</summary>
 public sealed partial class VenatorGutshotActionEvent : EntityTargetActionEvent { }
+
+/// <summary>Empowers the next three stakes with Ira Domini.</summary>
+public sealed partial class VenatorIraDominiActionEvent : InstantActionEvent { }

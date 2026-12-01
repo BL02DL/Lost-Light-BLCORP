@@ -12,6 +12,7 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Projectiles;
+using Content.Shared.Stunnable;
 using Content.Server.Weapons.Ranged.Systems;
 using Robust.Shared.Timing;
 using System.Linq;
@@ -23,6 +24,7 @@ public sealed partial class VenatorActionSystem : EntitySystem
 {
     [Dependency] private VenatorSystem _venator = default!;
     [Dependency] private GunSystem _guns = default!;
+    [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private UserInterfaceSystem _uiSystem = default!;
 
@@ -33,6 +35,7 @@ public sealed partial class VenatorActionSystem : EntitySystem
         SubscribeLocalEvent<VenatorSnapTrapActionEvent>(OnSnapTrap);
         SubscribeLocalEvent<VenatorGutshotActionEvent>(OnGutshot);
         SubscribeLocalEvent<VenatorGutshotShotgunComponent, AmmoShotEvent>(OnGutshotShot);
+        SubscribeLocalEvent<VenatorGutshotPelletComponent, ProjectileHitEvent>(OnGutshotPelletHit);
         SubscribeLocalEvent<VenatorIraDominiActionEvent>(OnIraDomini);
         SubscribeLocalEvent<VenatorUpgradeMenuActionEvent>(OnUpgradeMenu);
         SubscribeLocalEvent<VenatorComponent, VenatorUpgradePurchaseMessage>(OnUpgradePurchase);
@@ -126,8 +129,27 @@ public sealed partial class VenatorActionSystem : EntitySystem
             foreach (var type in projectile.Damage.DamageDict.Keys.ToArray())
                 projectile.Damage.DamageDict[type] *= FixedPoint2.New(1.15);
 
+            var pellet = EnsureComp<VenatorGutshotPelletComponent>(projectileUid);
+            pellet.Weapon = ent.Comp.Weapon;
             Dirty(projectileUid, projectile);
         }
+    }
+
+    private void OnGutshotPelletHit(Entity<VenatorGutshotPelletComponent> ent, ref ProjectileHitEvent args)
+    {
+        if (!TryComp<VenatorComponent>(ent.Comp.Weapon, out var venator))
+            return;
+
+        if (venator.UnlockedUpgrades.Contains(VenatorUpgrade.SnapTrapReveal) &&
+            TryComp<VenatorRevealedComponent>(args.Target, out var revealed) &&
+            _timing.CurTime < revealed.ExpiresAt)
+        {
+            foreach (var type in args.Damage.DamageDict.Keys.ToArray())
+                args.Damage.DamageDict[type] *= FixedPoint2.New(1.3);
+        }
+
+        if (venator.UnlockedUpgrades.Contains(VenatorUpgrade.WallPin))
+            _stun.TryAddStunDuration(args.Target, TimeSpan.FromSeconds(1));
     }
 
     private void OnIraDomini(VenatorIraDominiActionEvent args)

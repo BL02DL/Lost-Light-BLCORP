@@ -219,7 +219,9 @@ public sealed partial class VenatorActionSystem : EntitySystem
     {
         if (ent.Comp.WallPinExpiresAt == TimeSpan.Zero ||
             _timing.CurTime > ent.Comp.WallPinExpiresAt ||
-            !Transform(args.OtherEntity).Anchored)
+            !Transform(args.OtherEntity).Anchored ||
+            !TryComp<MobStateComponent>(ent.Owner, out var mob) ||
+            mob.CurrentState != MobState.Alive)
             return;
 
         _stun.TryAddStunDuration(ent.Owner, TimeSpan.FromSeconds(1));

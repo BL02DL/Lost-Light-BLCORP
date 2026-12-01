@@ -1,8 +1,8 @@
 - type: entity
   parent: BaseAction
   id: ActionVenatorConsecratingGrenade
-  name: Consecrating Grenade
-  description: Throw a consecrated explosive to the selected location.
+  name: venator-consecrating-grenade
+  description: venator-consecrating-grenade-desc
   components:
   - type: Action
     useDelay: 25
@@ -15,8 +15,8 @@
 - type: entity
   parent: BaseAction
   id: ActionVenatorGutshot
-  name: Gutshot
-  description: Fire a brutal close-range shot at the selected target.
+  name: venator-gutshot
+  description: venator-gutshot-desc
   components:
   - type: Action
     useDelay: 20
@@ -30,8 +30,8 @@
 - type: entity
   parent: BaseAction
   id: ActionVenatorHexLinedSnapTrap
-  name: Hex-Lined Snap Trap
-  description: Place a hidden snare that roots the first living creature to trigger it.
+  name: venator-hex-lined-snap-trap
+  description: venator-hex-lined-snap-trap-desc
   components:
   - type: Action
     useDelay: 8
@@ -44,8 +44,8 @@
 - type: entity
   parent: BaseAction
   id: ActionVenatorIraDomini
-  name: Ira Domini
-  description: Consecrate the next three stakes. The final stake carries a lethal blessing.
+  name: venator-ira-domini
+  description: venator-ira-domini-desc
   components:
   - type: Action
     useDelay: 160

@@ -33,6 +33,11 @@
   - type: VenatorCrossbow
     shotsPerLoad: 3
     reloadCooldown: 160
+  - type: ActionGrant
+    actions:
+    - ActionVenatorConsecratingGrenade
+    - ActionVenatorGutshot
+    - ActionVenatorHexLinedSnapTrap
   - type: ItemActionGrant
     actions:
     - ActionVenatorConsecratingGrenade

@@ -1,8 +1,8 @@
 - type: entity
   id: VenatorCrossbow
   parent: BaseItem
-  name: Venator
-  description: A sanctified repeating crossbow. Its third stake carries the judgment of the faithful.
+  name: venator-crossbow-name
+  description: venator-crossbow-desc
   components:
   - type: Sprite
     sprite: Objects/Weapons/Guns/Bow/bow.rsi

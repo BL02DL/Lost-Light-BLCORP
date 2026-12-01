@@ -26,7 +26,7 @@ public sealed partial class VenatorComponent : Component
     public int GutshotCharges = 1;
 
     [DataField, AutoNetworkedField]
-    public int SnapTrapCharges = 1;
+    public int SnapTrapCharges = 2;
 
     [DataField, AutoNetworkedField]
     public int IraDominiCharges = 1;

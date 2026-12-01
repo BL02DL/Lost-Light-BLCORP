@@ -30,3 +30,5 @@ venator-upgrade-entry = { $upgrade } (требуется ранг { $rank })
 venator-upgrade-owned = { $upgrade } — изучено
 venator-gutshot-shotgun-name = Обрез «Гатшот»
 venator-gutshot-shotgun-desc = Укороченный дробовик Венатора с одним освящённым зарядом.
+venator-stake-name = Освящённый кол
+venator-stake-desc = Тяжёлый болт, украшенный молитвенными гравировками.

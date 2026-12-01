@@ -131,18 +131,22 @@ public sealed partial class VenatorActionSystem : EntitySystem
         if (args.FiredProjectiles.Count == 0)
             return;
 
-        if (!TryComp<VenatorComponent>(ent.Comp.Weapon, out var venator) ||
-            !venator.UnlockedUpgrades.Contains(VenatorUpgrade.GutshotImpact))
-            return;
+        var hasImpactUpgrade = TryComp<VenatorComponent>(ent.Comp.Weapon, out var venator) &&
+                               venator.UnlockedUpgrades.Contains(VenatorUpgrade.GutshotImpact);
 
         foreach (var projectileUid in args.FiredProjectiles)
         {
             if (!TryComp<ProjectileComponent>(projectileUid, out var projectile))
                 continue;
 
-            foreach (var type in projectile.Damage.DamageDict.Keys.ToArray())
-                projectile.Damage.DamageDict[type] *= FixedPoint2.New(1.15);
+            if (hasImpactUpgrade)
+            {
+                foreach (var type in projectile.Damage.DamageDict.Keys.ToArray())
+                    projectile.Damage.DamageDict[type] *= FixedPoint2.New(1.15);
+            }
 
+            // Always tag pellets so the baseline knockback and stagger work even
+            // when the player has not purchased any Gutshot upgrades.
             var pellet = EnsureComp<VenatorGutshotPelletComponent>(projectileUid);
             pellet.Weapon = ent.Comp.Weapon;
             pellet.Shooter = args.Shooter;

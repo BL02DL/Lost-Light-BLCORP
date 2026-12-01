@@ -97,12 +97,18 @@ public sealed class VenatorCrossbowSystem : EntitySystem
         if (!empowered)
             return;
 
-        var bonusDamage = 28;
-        if (TryComp<VenatorComponent>(ent.Owner, out var upgraded) &&
-            upgraded.UnlockedUpgrades.Contains(VenatorUpgrade.IraDominiPiercing))
-            bonusDamage += 20;
+        var bonusDamage = 78;
+        var blessedBonus = 95;
+        var blessAll = false;
+        if (TryComp<VenatorComponent>(ent.Owner, out var upgraded))
+        {
+            if (upgraded.UnlockedUpgrades.Contains(VenatorUpgrade.IraDominiPiercing))
+                blessedBonus += 65;
+            blessAll = upgraded.UnlockedUpgrades.Contains(VenatorUpgrade.IraDominiExecution);
+        }
 
         var piercing = _prototypes.Index<DamageTypePrototype>("Piercing").ID;
+        var holy = _prototypes.Index<DamageTypePrototype>("Holy").ID;
         foreach (var projectileUid in args.FiredProjectiles)
         {
             if (!TryComp<ProjectileComponent>(projectileUid, out var projectile))
@@ -110,8 +116,12 @@ public sealed class VenatorCrossbowSystem : EntitySystem
 
             projectile.Damage.DamageDict[piercing] =
                 projectile.Damage.DamageDict.GetValueOrDefault(piercing) + FixedPoint2.New(bonusDamage);
-            if (blessed)
+            if (blessed || blessAll)
+            {
+                projectile.Damage.DamageDict[holy] =
+                    projectile.Damage.DamageDict.GetValueOrDefault(holy) + FixedPoint2.New(blessedBonus);
                 AddComp<VenatorBlessedStakeComponent>(projectileUid);
+            }
             Dirty(projectileUid, projectile);
         }
     }
@@ -161,13 +171,9 @@ public sealed class VenatorCrossbowSystem : EntitySystem
         crossbow.ShotsFired++;
         blessed = false;
 
-        if (blessed)
+        if (crossbow.ShotsFired >= crossbow.ShotsPerLoad)
         {
             var reloadSeconds = crossbow.ReloadCooldown;
-            if (TryComp<VenatorComponent>(uid, out var venator) &&
-                venator.UnlockedUpgrades.Contains(VenatorUpgrade.BlessedReload))
-                reloadSeconds *= 0.75f;
-
             crossbow.ReloadAt = now + TimeSpan.FromSeconds(reloadSeconds);
         }
 

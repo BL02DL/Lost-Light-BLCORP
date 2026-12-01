@@ -6,6 +6,8 @@ using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Robust.Shared.Physics.Events;
 using Content.Shared.Stunnable;
+using Content.Shared.Stealth;
+using Content.Shared.Stealth.Components;
 using Content.Shared.UserInterface;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
@@ -32,6 +34,7 @@ public sealed partial class VenatorFieldAbilitySystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedExplosionSystem _explosions = default!;
     [Dependency] private SharedStunSystem _stun = default!;
+    [Dependency] private SharedStealthSystem _stealth = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -133,6 +136,11 @@ public sealed partial class VenatorFieldAbilitySystem : EntitySystem
         _stun.TryAddStunDuration(args.OtherEntity, ent.Comp.RootDuration);
         var revealed = EnsureComp<VenatorRevealedComponent>(args.OtherEntity);
         revealed.ExpiresAt = _timing.CurTime + ent.Comp.RevealDuration;
+        if (TryComp<StealthComponent>(args.OtherEntity, out var stealth) && stealth.Enabled)
+        {
+            revealed.WasStealthed = true;
+            _stealth.SetEnabled(args.OtherEntity, false, stealth);
+        }
         // One progression reward for a successfully activated trap; it cannot
         // be farmed by repeated collision ticks or by hitting multiple targets.
         if (ent.Comp.Weapon is { } weapon)
@@ -188,7 +196,12 @@ public sealed partial class VenatorFieldAbilitySystem : EntitySystem
         while (revealedTargets.MoveNext(out var targetUid, out var revealed))
         {
             if (now >= revealed.ExpiresAt)
+            {
+                if (revealed.WasStealthed && TryComp<StealthComponent>(targetUid, out var stealth))
+                    _stealth.SetEnabled(targetUid, true, stealth);
+
                 RemComp<VenatorRevealedComponent>(targetUid);
+            }
         }
 
         var traps = EntityQueryEnumerator<VenatorSnapTrapComponent>();

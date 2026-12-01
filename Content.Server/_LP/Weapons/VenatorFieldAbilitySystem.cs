@@ -1,5 +1,6 @@
 using Content.Shared.Explosion.EntitySystems;
 using Content.Shared._LP.Venator.Systems;
+using Content.Shared._LP.Venator.Components;
 using Content.Shared.UserInterface;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;

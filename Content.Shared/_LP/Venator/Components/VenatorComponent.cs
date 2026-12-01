@@ -17,7 +17,7 @@ public sealed partial class VenatorComponent : Component
     public int UpgradePoints;
 
     [DataField, AutoNetworkedField]
-    public int ProgressionKills;
+    public int ProgressionGoodDeeds;
 
     [DataField, AutoNetworkedField]
     public HashSet<VenatorUpgrade> UnlockedUpgrades = new();

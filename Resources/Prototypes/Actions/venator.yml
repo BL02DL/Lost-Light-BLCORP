@@ -22,7 +22,7 @@
     useDelay: 20
     icon: { sprite: Objects/Weapons/Guns/Projectiles/arrows.rsi, state: tip }
   - type: TargetAction
-    range: 5
+    range: 10
   - type: EntityTargetAction
     event: !type:VenatorGutshotActionEvent
     canTargetSelf: false

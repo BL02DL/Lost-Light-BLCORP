@@ -13,6 +13,7 @@ using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Projectiles;
 using Content.Shared.Stunnable;
+using Content.Shared.Throwing;
 using Content.Server.Weapons.Ranged.Systems;
 using Robust.Shared.Timing;
 using System.Linq;
@@ -24,6 +25,7 @@ public sealed partial class VenatorActionSystem : EntitySystem
 {
     [Dependency] private VenatorSystem _venator = default!;
     [Dependency] private GunSystem _guns = default!;
+    [Dependency] private ThrowingSystem _throwing = default!;
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private UserInterfaceSystem _uiSystem = default!;

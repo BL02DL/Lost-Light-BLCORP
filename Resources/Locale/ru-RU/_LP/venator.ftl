@@ -5,3 +5,8 @@ venator-hex-lined-snap-trap = Рунная ловушка
 venator-ira-domini = Ira Domini
 venator-crossbow-name = Венатор
 venator-crossbow-desc = Освящённый многозарядный арбалет. Третий кол несёт праведный суд.
+
+venator-consecrating-grenade-desc = Бросьте освящённую гранату: она поджигает врагов и снижает получаемое ими лечение.
+venator-gutshot-desc = Произведите выстрел в упор, наносящий урон и отбрасывающий цель.
+venator-hex-lined-snap-trap-desc = Установите скрытую ловушку, которая наносит урон, обездвиживает и раскрывает первую жертву.
+venator-ira-domini-desc = Зарядите три усиленных кола. Последний освящён и казнит ослабленных противников.

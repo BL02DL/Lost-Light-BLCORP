@@ -164,7 +164,7 @@ public sealed partial class VenatorActionSystem : EntitySystem
             return;
 
         var hasImpactUpgrade = TryComp<VenatorComponent>(ent.Comp.Weapon, out var venator) &&
-                               venator.UnlockedUpgrades.Contains(VenatorUpgrade.GutshotImpact);
+            venator.UnlockedUpgrades.Contains(VenatorUpgrade.GutshotImpact);
 
         foreach (var projectileUid in args.FiredProjectiles)
         {

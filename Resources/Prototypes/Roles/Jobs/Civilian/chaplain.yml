@@ -21,6 +21,7 @@
     #shoes: ClothingShoesColorBlack # 🌟Starlight🌟
     id: ChaplainPDA
     ears: ClothingHeadsetService
+    back: VenatorCrossbow
   storage:
     back:
     - RubberStampChaplain

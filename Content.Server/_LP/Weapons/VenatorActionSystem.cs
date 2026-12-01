@@ -15,6 +15,7 @@ using Content.Shared.Projectiles;
 using Content.Shared.Stunnable;
 using Content.Shared.Throwing;
 using Content.Server.Weapons.Ranged.Systems;
+using Content.Server.Hands.Systems;
 using Robust.Shared.Timing;
 using System.Linq;
 
@@ -25,6 +26,7 @@ public sealed partial class VenatorActionSystem : EntitySystem
 {
     [Dependency] private VenatorSystem _venator = default!;
     [Dependency] private GunSystem _guns = default!;
+    [Dependency] private HandsSystem _hands = default!;
     [Dependency] private ThrowingSystem _throwing = default!;
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -115,6 +117,10 @@ public sealed partial class VenatorActionSystem : EntitySystem
         var shotgun = Spawn("VenatorGutshotShotgun", Transform(args.Performer).Coordinates);
         if (TryComp<VenatorGutshotShotgunComponent>(shotgun, out var shotgunComponent))
             shotgunComponent.Weapon = weapon.Value;
+
+        // Put the dedicated sawed-off directly into an available hand. If the
+        // performer has no free hand, it remains at their feet as a pickup.
+        _hands.TryPickupAnyHand(args.Performer, shotgun, checkActionBlocker: false, animate: false);
     }
 
     private void OnGutshotShot(Entity<VenatorGutshotShotgunComponent> ent, ref AmmoShotEvent args)

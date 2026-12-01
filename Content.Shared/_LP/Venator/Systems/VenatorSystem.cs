@@ -251,11 +251,6 @@ public sealed partial class VenatorSystem : EntitySystem
         };
 }
 
-[Serializable, NetSerializable]
-public enum VenatorUiKey : byte
-{
-    Key
-}
 
 [Serializable, NetSerializable]
 public sealed class VenatorUpgradePurchaseMessage : BoundUserInterfaceMessage

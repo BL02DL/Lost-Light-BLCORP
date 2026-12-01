@@ -100,8 +100,6 @@ public sealed partial class VenatorFieldAbilitySystem : EntitySystem
                 grenade.RewardGranted = true;
             }
 
-            // Offensive damage is not a good deed; progression is awarded for
-            // successful Bible healing in VenatorActionSystem instead.
         }
     }
 

@@ -21,9 +21,10 @@
     #shoes: ClothingShoesColorBlack # 🌟Starlight🌟
     id: ChaplainPDA
     ears: ClothingHeadsetService
-    back: VenatorCrossbow
+    back: ClothingBackpack
   storage:
     back:
+    - VenatorCrossbow
     - RubberStampChaplain
     - CosmicCenser # Starlight: Cosmic Cult
 

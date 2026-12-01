@@ -111,28 +111,22 @@ public sealed partial class VenatorActionSystem : EntitySystem
         // Enforce a real-world trap cap, independent of the ability's regenerating charges.
         var limit = TryComp<VenatorComponent>(weapon.Value, out var venator) &&
                     venator.UnlockedUpgrades.Contains(VenatorUpgrade.SnapTrapCapacity) ? 3 : 2;
-        EntityUid? oldestTrap = null;
-        var oldestTime = TimeSpan.MaxValue;
-        var activeCount = 0;
+        var activeTraps = new List<(EntityUid Uid, TimeSpan PlacedAt)>();
         var traps = EntityQueryEnumerator<VenatorSnapTrapComponent>();
         while (traps.MoveNext(out var existingUid, out var existingTrap))
         {
-            if (existingTrap.Weapon != weapon.Value || existingTrap.Consumed)
-                continue;
-
-            activeCount++;
-            if (existingTrap.PlacedAt < oldestTime)
-            {
-                oldestTime = existingTrap.PlacedAt;
-                oldestTrap = existingUid;
-            }
+            if (existingTrap.Weapon == weapon.Value && !existingTrap.Consumed)
+                activeTraps.Add((existingUid, existingTrap.PlacedAt));
         }
 
-        if (activeCount >= limit && oldestTrap is { } removeUid)
+        // If a legacy state or an upgrade change leaves us over capacity, remove
+        // enough of the oldest traps to make room for the new one.
+        var removeCount = Math.Max(0, activeTraps.Count - limit + 1);
+        foreach (var oldTrap in activeTraps.OrderBy(x => x.PlacedAt).Take(removeCount))
         {
-            if (TryComp<VenatorSnapTrapComponent>(removeUid, out var oldTrap))
-                oldTrap.Consumed = true;
-            QueueDel(removeUid);
+            if (TryComp<VenatorSnapTrapComponent>(oldTrap.Uid, out var oldTrapComp))
+                oldTrapComp.Consumed = true;
+            QueueDel(oldTrap.Uid);
         }
 
         var trap = Spawn("VenatorHexLinedSnapTrap", args.Target);

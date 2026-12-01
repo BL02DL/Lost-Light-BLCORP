@@ -16,6 +16,8 @@ using Content.Shared.Mobs.Components;
 using Content.Shared.Stunnable;
 using Content.Shared.Throwing;
 using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Weapons.Ranged.Events;
+using Content.Shared.Projectiles;
 using Content.Server.Weapons.Ranged.Systems;
 using Robust.Shared.Timing;
 using Robust.Shared.Prototypes;
@@ -44,6 +46,7 @@ public sealed partial class VenatorActionSystem : EntitySystem
         SubscribeLocalEvent<VenatorGrenadeActionEvent>(OnGrenade);
         SubscribeLocalEvent<VenatorSnapTrapActionEvent>(OnSnapTrap);
         SubscribeLocalEvent<VenatorGutshotActionEvent>(OnGutshot);
+        SubscribeLocalEvent<VenatorGutshotShotgunComponent, AmmoShotEvent>(OnGutshotShot);
         SubscribeLocalEvent<VenatorIraDominiActionEvent>(OnIraDomini);
         SubscribeLocalEvent<VenatorUpgradeMenuActionEvent>(OnUpgradeMenu);
         SubscribeLocalEvent<VenatorComponent, VenatorUpgradePurchaseMessage>(OnUpgradePurchase);
@@ -112,37 +115,33 @@ public sealed partial class VenatorActionSystem : EntitySystem
 
     private void OnGutshot(VenatorGutshotActionEvent args)
     {
-        if (!TryComp<MobStateComponent>(args.Target, out var mob) || mob.CurrentState != Content.Shared.Mobs.MobState.Alive)
-            return;
-
-        if (!TryConsume(args, VenatorAbility.Gutshot))
-            return;
-
-        var impactBonus = 0;
-        var wallPinBonus = 0d;
-        var revealedBonus = false;
         var weapon = FindHeldVenator(args);
-        if (weapon != null && TryComp<VenatorComponent>(weapon.Value, out var venator))
-        {
-            if (venator.UnlockedUpgrades.Contains(VenatorUpgrade.GutshotImpact))
-                impactBonus = 15;
-            if (venator.UnlockedUpgrades.Contains(VenatorUpgrade.WallPin))
-                wallPinBonus = 1.0;
-            revealedBonus = venator.UnlockedUpgrades.Contains(VenatorUpgrade.SnapTrapReveal) &&
-                            TryComp<VenatorRevealedComponent>(args.Target, out var revealed) &&
-                            _timing.CurTime < revealed.ExpiresAt;
-        }
+        if (weapon == null || !TryConsume(args, VenatorAbility.Gutshot))
+            return;
 
-        var piercing = _prototypes.Index(PiercingDamageType);
-        var damageAmount = 60 + impactBonus;
-        if (revealedBonus)
-            damageAmount = (int) (damageAmount * 1.3f);
-        var damage = new DamageSpecifier(piercing, FixedPoint2.New(damageAmount));
-        _damageable.TryChangeDamage(args.Target, damage, origin: args.Performer);
-        var direction = Transform(args.Target).Coordinates.Position - Transform(args.Performer).Coordinates.Position;
-        if (direction.LengthSquared() > 0.001f)
-            _throwing.TryThrow(args.Target, Vector2.Normalize(direction), baseThrowSpeed: 7f, user: args.Performer, pushbackRatio: 0f);
-        _stun.TryAddStunDuration(args.Target, TimeSpan.FromSeconds(0.35 + wallPinBonus));
+        // Gutshot is a real, separate one-shell sawn-off shotgun. It uses the
+        // normal gun/ammunition pipeline instead of applying scripted target damage.
+        var shotgun = Spawn("VenatorGutshotShotgun", Transform(args.Performer).Coordinates);
+        if (TryComp<VenatorGutshotShotgunComponent>(shotgun, out var shotgunComponent))
+            shotgunComponent.Weapon = weapon.Value;
+    }
+
+    private void OnGutshotShot(Entity<VenatorGutshotShotgunComponent> ent, ref AmmoShotEvent args)
+    {
+        if (!TryComp<VenatorComponent>(ent.Comp.Weapon, out var venator) ||
+            !venator.UnlockedUpgrades.Contains(VenatorUpgrade.GutshotImpact))
+            return;
+
+        foreach (var projectileUid in args.FiredProjectiles)
+        {
+            if (!TryComp<ProjectileComponent>(projectileUid, out var projectile))
+                continue;
+
+            foreach (var type in projectile.Damage.DamageDict.Keys.ToArray())
+                projectile.Damage.DamageDict[type] *= FixedPoint2.New(1.15);
+
+            Dirty(projectileUid, projectile);
+        }
     }
 
     private void OnIraDomini(VenatorIraDominiActionEvent args)

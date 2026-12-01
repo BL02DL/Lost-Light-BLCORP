@@ -32,3 +32,6 @@ venator-gutshot-shotgun-name = Обрез «Гатшот»
 venator-gutshot-shotgun-desc = Укороченный дробовик Венатора с одним освящённым зарядом.
 venator-stake-name = Освящённый кол
 venator-stake-desc = Тяжёлый болт, украшенный молитвенными гравировками.
+venator-upgrade-rank-1 = Ранг I — Начальные благословения
+venator-upgrade-rank-2 = Ранг II — Усиленные благословения
+venator-upgrade-rank-3 = Ранг III — Высшие благословения

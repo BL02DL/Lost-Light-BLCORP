@@ -13,3 +13,6 @@ public sealed partial class VenatorGutshotActionEvent : EntityTargetActionEvent 
 
 /// <summary>Empowers the next three stakes with Ira Domini.</summary>
 public sealed partial class VenatorIraDominiActionEvent : InstantActionEvent { }
+
+/// <summary>Opens the dedicated Venator upgrade interface.</summary>
+public sealed partial class VenatorUpgradeMenuActionEvent : InstantActionEvent { }

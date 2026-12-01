@@ -125,3 +125,33 @@
     revealDuration: 6
     damage: 80
     lifetime: 30
+
+- type: entity
+  id: VenatorGutshotShotgun
+  parent: WeaponShotgunSawn
+  name: venator-gutshot-shotgun-name
+  description: venator-gutshot-shotgun-desc
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Shotguns/sawn.rsi
+  - type: Clothing
+    sprite: Objects/Weapons/Guns/Shotguns/sawn.rsi
+  - type: Item
+    size: Small
+    sprite: Objects/Weapons/Guns/Shotguns/sawn_inhands_64x.rsi
+    shape:
+    - 0,0,2,0
+  - type: Gun
+    spread: 28
+    fireRate: 3
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/shotgun.ogg
+  - type: BallisticAmmoProvider
+    capacity: 1
+    proto: ShellShotgun
+    soundInsert:
+      path: /Audio/Weapons/Guns/MagIn/shotgun_insert.ogg
+  - type: VenatorGutshotShotgun

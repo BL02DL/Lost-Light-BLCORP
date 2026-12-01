@@ -100,12 +100,6 @@ public sealed partial class VenatorCrossbowSystem : EntitySystem
         if (!TryFireStake(ent.Owner, out _, out _))
             return;
 
-        foreach (var projectileUid in args.FiredProjectiles)
-        {
-            var stake = EnsureComp<VenatorStakeComponent>(projectileUid);
-            stake.Weapon = ent.Owner;
-        }
-
         var empowered = false;
         var blessed = false;
         if (TryComp<VenatorComponent>(ent.Owner, out var venator) &&

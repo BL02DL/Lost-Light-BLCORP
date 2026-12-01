@@ -1,5 +1,5 @@
 using Content.Shared._LP.Venator;
-using Content.Shared._LP.Venator.Components;
+using Content.Shared._LP.Venator.Components;\nusing Content.Shared._LP.Venator.Systems;
 using Robust.Shared.Timing;
 using Robust.Shared.Localization;
 using Content.Shared.Weapons.Ranged.Events;
@@ -30,14 +30,14 @@ public sealed class VenatorCrossbowSystem : EntitySystem
     [Dependency] private readonly IPrototypeManager _prototypes = default!;
     [Dependency] private readonly DamageableSystem _damageable = default!;
     [Dependency] private readonly GunSystem _guns = default!;
-    [Dependency] private readonly MobThresholdSystem _thresholds = default!;
+    [Dependency] private readonly MobThresholdSystem _thresholds = default!;\n    [Dependency] private readonly VenatorSystem _venator = default!;
 
     public override void Initialize()
     {
         base.Initialize();
         SubscribeLocalEvent<VenatorCrossbowComponent, AmmoShotEvent>(OnAmmoShot);
         SubscribeLocalEvent<VenatorCrossbowComponent, AttemptShootEvent>(OnAttemptShoot);
-        SubscribeLocalEvent<VenatorBlessedStakeComponent, ProjectileHitEvent>(OnBlessedStakeHit);
+        SubscribeLocalEvent<VenatorBlessedStakeComponent, ProjectileHitEvent>(OnBlessedStakeHit);\n        SubscribeLocalEvent<VenatorStakeComponent, ProjectileHitEvent>(OnStakeHit);
     }
 
 
@@ -95,6 +95,12 @@ public sealed class VenatorCrossbowSystem : EntitySystem
         if (!TryFireStake(ent.Owner, out _, out _))
             return;
 
+        foreach (var projectileUid in args.FiredProjectiles)
+        {
+            var stake = EnsureComp<VenatorStakeComponent>(projectileUid);
+            stake.Weapon = ent.Owner;
+        }
+
         var empowered = false;
         var blessed = false;
         if (TryComp<VenatorComponent>(ent.Owner, out var venator) &&
@@ -142,6 +148,37 @@ public sealed class VenatorCrossbowSystem : EntitySystem
             }
             Dirty(projectileUid, projectile);
         }
+    }
+
+    private void OnStakeHit(Entity<VenatorStakeComponent> ent, ref ProjectileHitEvent args)
+    {
+        if (ent.Comp.KillAwarded ||
+            !TryComp<MobStateComponent>(args.Target, out var mob) ||
+            mob.CurrentState != MobState.Alive ||
+            !TryComp<DamageableComponent>(args.Target, out var damageable) ||
+            !_thresholds.TryGetThresholdForState(args.Target, MobState.Dead, out var maximumHealth) ||
+            maximumHealth is null ||
+            maximumHealth.Value <= FixedPoint2.Zero)
+            return;
+
+        var projectedDamage = _damageable.GetTotalDamage((args.Target, damageable)) + args.Damage.GetTotal();
+        var lethalThreshold = maximumHealth.Value;
+        if (HasComp<VenatorBlessedStakeComponent>(ent.Owner))
+            lethalThreshold *= FixedPoint2.New(0.92);
+
+        if (projectedDamage < lethalThreshold ||
+            !TryComp<VenatorComponent>(ent.Comp.Weapon, out var venator))
+            return;
+
+        ent.Comp.KillAwarded = true;
+        venator.ProgressionKills++;
+        venator.UpgradePoints = Math.Min(venator.UpgradePoints + 1, 9);
+        var rank = venator.ProgressionKills >= 15 ? 3 :
+                   venator.ProgressionKills >= 8 ? 2 :
+                   venator.ProgressionKills >= 3 ? 1 : 0;
+        if (rank > venator.UpgradeLevel)
+            _venator.SetUpgradeLevel(ent.Comp.Weapon, rank);
+        Dirty(ent.Comp.Weapon, venator);
     }
 
     private void OnBlessedStakeHit(Entity<VenatorBlessedStakeComponent> ent, ref ProjectileHitEvent args)

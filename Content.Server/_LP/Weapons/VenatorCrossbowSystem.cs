@@ -21,7 +21,7 @@ namespace Content.Server._LP.Weapons;
 
 /// <summary>
 /// Server-authoritative magazine cycle for Ira Domini.
-/// The third stake is marked blessed and begins the long reload.
+/// Ira Domini empowers a three-stake magazine; the last stake is blessed.
 /// </summary>
 public sealed class VenatorCrossbowSystem : EntitySystem
 {

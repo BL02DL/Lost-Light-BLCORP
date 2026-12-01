@@ -4,5 +4,5 @@ ent-ActionVenatorGutshot = Выстрел в упор
     .desc = Произведите выстрел в упор, наносящий урон и отбрасывающий цель.
 ent-ActionVenatorHexLinedSnapTrap = Рунная ловушка
     .desc = Установите скрытую ловушку, которая наносит урон, обездвиживает и раскрывает первую жертву.
-ent-ActionVenatorIraDomini = Ira Domini
+ent-ActionVenatorIraDomini = Гнев Господень
     .desc = Зарядите три усиленных кола. Последний освящён и казнит ослабленных противников.

@@ -10,6 +10,7 @@ using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs;
+using Content.Shared.Mobs.Systems;
 using Robust.Shared.Physics.Events;
 
 namespace Content.Server._LP.Weapons;
@@ -23,6 +24,7 @@ public sealed class VenatorCrossbowSystem : EntitySystem
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly IPrototypeManager _prototypes = default!;
     [Dependency] private readonly DamageableSystem _damageable = default!;
+    [Dependency] private readonly MobThresholdSystem _thresholds = default!;
 
     public override void Initialize()
     {
@@ -33,6 +35,9 @@ public sealed class VenatorCrossbowSystem : EntitySystem
 
     private void OnAmmoShot(Entity<VenatorCrossbowComponent> ent, AmmoShotEvent args)
     {
+        if (args.FiredProjectiles.Count == 0)
+            return;
+
         TryCompleteReload(ent.Owner);
         if (!TryFireStake(ent.Owner, out _, out var blessed) || !blessed)
             return;
@@ -58,19 +63,31 @@ public sealed class VenatorCrossbowSystem : EntitySystem
 
     private void OnBlessedStakeHit(Entity<VenatorBlessedStakeComponent> ent, ref ProjectileHitEvent args)
     {
-        if (!TryComp<MobStateComponent>(args.Target, out var mob) || mob.CurrentState != MobState.Critical)
+        if (!HasComp<MobStateComponent>(args.Target) ||
+            !_thresholds.TryGetThresholdForState(args.Target, MobState.Critical, out var criticalThreshold) ||
+            criticalThreshold is null)
             return;
 
-        var piercing = _prototypes.Index<DamageTypePrototype>("Piercing");
+        var executionThreshold = criticalThreshold.Value;
         var executionDamage = 100;
         if (TryComp<ProjectileComponent>(ent.Owner, out var projectile) &&
-            projectile.Shooter is { } shooter &&
-            TryComp<VenatorComponent>(projectile.Weapon ?? shooter, out var venator) &&
+            projectile.Weapon is { } weapon &&
+            TryComp<VenatorComponent>(weapon, out var venator) &&
             venator.UnlockedUpgrades.Contains(VenatorUpgrade.IraDominiExecution))
+        {
+            executionThreshold *= 0.8f;
             executionDamage = 160;
+        }
 
-        var execution = new DamageSpecifier(piercing, FixedPoint2.New(executionDamage));
-        _damageable.TryChangeDamage(args.Target, execution, origin: ent.Owner);
+        // ProjectileHitEvent is raised before the normal projectile damage is applied.
+        // Include that pending hit when checking whether the blessed stake crosses the critical threshold.
+        var projectedDamage = _damageable.GetTotalDamage(args.Target) + args.Damage.GetTotal();
+        if (projectedDamage < executionThreshold)
+            return;
+
+        var piercing = _prototypes.Index<DamageTypePrototype>("Piercing").ID;
+        args.Damage.DamageDict[piercing] =
+            args.Damage.DamageDict.GetValueOrDefault(piercing) + FixedPoint2.New(executionDamage);
     }
 
     /// <summary>

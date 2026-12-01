@@ -31,14 +31,16 @@ public sealed class VenatorCrossbowSystem : EntitySystem
     [Dependency] private readonly IPrototypeManager _prototypes = default!;
     [Dependency] private readonly DamageableSystem _damageable = default!;
     [Dependency] private readonly GunSystem _guns = default!;
-    [Dependency] private readonly MobThresholdSystem _thresholds = default!;\n    [Dependency] private readonly VenatorSystem _venator = default!;
+    [Dependency] private readonly MobThresholdSystem _thresholds = default!;
+    [Dependency] private readonly VenatorSystem _venator = default!;
 
     public override void Initialize()
     {
         base.Initialize();
         SubscribeLocalEvent<VenatorCrossbowComponent, AmmoShotEvent>(OnAmmoShot);
         SubscribeLocalEvent<VenatorCrossbowComponent, AttemptShootEvent>(OnAttemptShoot);
-        SubscribeLocalEvent<VenatorBlessedStakeComponent, ProjectileHitEvent>(OnBlessedStakeHit);\n        SubscribeLocalEvent<VenatorStakeComponent, ProjectileHitEvent>(OnStakeHit);
+        SubscribeLocalEvent<VenatorBlessedStakeComponent, ProjectileHitEvent>(OnBlessedStakeHit);
+        SubscribeLocalEvent<VenatorStakeComponent, ProjectileHitEvent>(OnStakeHit);
     }
 
 

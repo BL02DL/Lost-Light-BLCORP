@@ -4,7 +4,6 @@ using Content.Shared._LP.Venator.Components;
 using Content.Shared._LP.Venator.Systems;
 using Content.Shared.Actions;
 using Content.Shared.Examine;
-using Content.Shared.Verbs;
 using Robust.Shared.Localization;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
@@ -41,8 +40,15 @@ public sealed partial class VenatorActionSystem : EntitySystem
         SubscribeLocalEvent<VenatorSnapTrapActionEvent>(OnSnapTrap);
         SubscribeLocalEvent<VenatorGutshotActionEvent>(OnGutshot);
         SubscribeLocalEvent<VenatorIraDominiActionEvent>(OnIraDomini);
-        SubscribeLocalEvent<VenatorComponent, GetVerbsEvent<AlternativeVerb>>(OnGetUpgradeVerbs);
+        SubscribeLocalEvent<VenatorBibleHealingEvent>(OnBibleHealing);
         SubscribeLocalEvent<VenatorComponent, ExaminedEvent>(OnExamineVenator);
+    }
+
+    private void OnBibleHealing(VenatorBibleHealingEvent args)
+    {
+        var weapon = FindHeldVenator(args.Performer);
+        if (weapon != null)
+            _venator.GrantUpgradePoint(weapon.Value);
     }
 
     private void OnExamineVenator(Entity<VenatorComponent> ent, ref ExaminedEvent args)
@@ -56,69 +62,21 @@ public sealed partial class VenatorActionSystem : EntitySystem
             ("points", ent.Comp.UpgradePoints)));
     }
 
-    private void OnGetUpgradeVerbs(Entity<VenatorComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
-    {
-        if (!args.CanAccess || !args.CanInteract || args.Hands == null || ent.Comp.UpgradePoints <= 0)
-            return;
-
-        var upgrades = new[]
-        {
-            VenatorUpgrade.ConsecratingBlast,
-            VenatorUpgrade.GutshotImpact,
-            VenatorUpgrade.LingeringConsecration,
-            VenatorUpgrade.WallPin,
-            VenatorUpgrade.SnapTrapReveal,
-            VenatorUpgrade.IraDominiPiercing,
-            VenatorUpgrade.BlessedReload,
-            VenatorUpgrade.SnapTrapCapacity,
-            VenatorUpgrade.IraDominiExecution,
-        };
-
-        foreach (var upgrade in upgrades)
-        {
-            if (ent.Comp.UnlockedUpgrades.Contains(upgrade))
-                continue;
-
-            var requiredRank = upgrade switch
-            {
-                VenatorUpgrade.ConsecratingBlast or VenatorUpgrade.GutshotImpact => 1,
-                VenatorUpgrade.LingeringConsecration or VenatorUpgrade.WallPin or
-                    VenatorUpgrade.SnapTrapReveal or VenatorUpgrade.IraDominiPiercing or
-                    VenatorUpgrade.BlessedReload => 2,
-                _ => 3,
-            };
-
-            if (ent.Comp.UpgradeLevel < requiredRank)
-                continue;
-
-            var upgradeName = Loc.GetString($"venator-upgrade-{upgrade.ToString().ToLowerInvariant()}");
-            args.Verbs.Add(new AlternativeVerb
-            {
-                Text = Loc.GetString("venator-upgrade-purchase", ("upgrade", upgradeName), ("points", ent.Comp.UpgradePoints)),
-                Priority = 10,
-                Act = () => _venator.TryPurchaseUpgrade(ent.Owner, upgrade),
-            });
-        }
-    }
-
     private void OnGrenade(VenatorGrenadeActionEvent args)
     {
-        if (Transform(args.Action.Owner).ParentUid is { } sourceWeapon &&
-            TryComp<VenatorComponent>(sourceWeapon, out var activeVenator) && activeVenator.IraDominiLoaded)
-            return;
-
-        if (!TryConsume(args, VenatorAbility.ConsecratingGrenade))
+        var weapon = FindHeldVenator(args.Performer);
+        if (weapon == null || !TryConsume(args, VenatorAbility.ConsecratingGrenade))
             return;
 
         var grenade = Spawn("VenatorConsecratingGrenade", Transform(args.Performer).Coordinates);
-        if (Transform(args.Action.Owner).ParentUid is { } weapon &&
-            TryComp<VenatorComponent>(weapon, out var venator) &&
+        if (TryComp<VenatorComponent>(weapon.Value, out var venator) &&
             TryComp<VenatorGrenadeComponent>(grenade, out var grenadeComp))
         {
             if (venator.UnlockedUpgrades.Contains(VenatorUpgrade.ConsecratingBlast))
                 grenadeComp.Intensity += 10f;
 
             grenadeComp.Thrower = args.Performer;
+            grenadeComp.Weapon = weapon.Value;
             if (venator.UnlockedUpgrades.Contains(VenatorUpgrade.LingeringConsecration))
             {
                 grenadeComp.BurnRadius += 1.5f;
@@ -131,12 +89,16 @@ public sealed partial class VenatorActionSystem : EntitySystem
 
     private void OnSnapTrap(VenatorSnapTrapActionEvent args)
     {
-        if (!TryConsume(args, VenatorAbility.HexLinedSnapTrap))
+        var weapon = FindHeldVenator(args.Performer);
+        if (weapon == null || !TryConsume(args, VenatorAbility.HexLinedSnapTrap))
             return;
 
         var trap = Spawn("VenatorHexLinedSnapTrap", args.Target);
         if (TryComp<VenatorSnapTrapComponent>(trap, out var trapComp))
+        {
             trapComp.Placer = args.Performer;
+            trapComp.Weapon = weapon.Value;
+        }
     }
 
     private void OnGutshot(VenatorGutshotActionEvent args)
@@ -150,7 +112,8 @@ public sealed partial class VenatorActionSystem : EntitySystem
         var impactBonus = 0;
         var wallPinBonus = 0d;
         var revealedBonus = false;
-        if (Transform(args.Action.Owner).ParentUid is { } weapon && TryComp<VenatorComponent>(weapon, out var venator))
+        var weapon = FindHeldVenator(args.Performer);
+        if (weapon != null && TryComp<VenatorComponent>(weapon.Value, out var venator))
         {
             if (venator.UnlockedUpgrades.Contains(VenatorUpgrade.GutshotImpact))
                 impactBonus = 15;
@@ -175,16 +138,16 @@ public sealed partial class VenatorActionSystem : EntitySystem
 
     private void OnIraDomini(VenatorIraDominiActionEvent args)
     {
-        var weapon = Transform(args.Action.Owner).ParentUid;
-        if (!TryComp<VenatorComponent>(weapon, out var venator) ||
+        var weapon = FindHeldVenator(args.Performer);
+        if (weapon == null || !TryComp<VenatorComponent>(weapon.Value, out var venator) ||
             !TryConsume(args, VenatorAbility.IraDomini))
             return;
 
-        if (TryComp<VenatorCrossbowComponent>(weapon, out var crossbow))
+        if (TryComp<VenatorCrossbowComponent>(weapon.Value, out var crossbow))
         {
             crossbow.ShotsFired = 0;
             crossbow.ReloadAt = null;
-            if (TryComp<BallisticAmmoProviderComponent>(weapon, out var ammo))
+            if (TryComp<BallisticAmmoProviderComponent>(weapon.Value, out var ammo))
                 _guns.RefillBallisticAmmo((weapon, ammo));
         }
 
@@ -200,14 +163,28 @@ public sealed partial class VenatorActionSystem : EntitySystem
         args.Cooldown = venator.IraDominiReadyAt > _timing.CurTime
             ? venator.IraDominiReadyAt - _timing.CurTime
             : TimeSpan.Zero;
-        Dirty(weapon, venator);
+        Dirty(weapon.Value, venator);
+    }
+
+    private EntityUid? FindHeldVenator(EntityUid performer)
+    {
+        // ItemActionGrant attaches action entities to the user. The action's parent is
+        // therefore the performer, not the item that granted it. Resolve the weapon
+        // from the performer's held-item children instead.
+        foreach (var child in Transform(performer).ChildEntities)
+        {
+            if (HasComp<VenatorCrossbowComponent>(child) && HasComp<VenatorComponent>(child))
+                return child;
+        }
+
+        return null;
     }
 
     private bool TryConsume(BaseActionEvent args, VenatorAbility ability)
     {
-        var weapon = Transform(args.Action.Owner).ParentUid;
-        if (!_venator.TryBeginAbility(weapon, ability) ||
-            !TryComp<VenatorComponent>(weapon, out var venator))
+        var weapon = FindHeldVenator(args.Performer);
+        if (weapon == null || !_venator.TryBeginAbility(weapon.Value, ability) ||
+            !TryComp<VenatorComponent>(weapon.Value, out var venator))
             return false;
 
         var (charges, readyAt) = ability switch

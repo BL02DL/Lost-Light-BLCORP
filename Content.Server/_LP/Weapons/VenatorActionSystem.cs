@@ -8,20 +8,12 @@ using Content.Shared.Examine;
 using Content.Shared.UserInterface;
 using Robust.Server.GameObjects;
 using Robust.Shared.Localization;
-using Content.Shared.Damage;
-using Content.Shared.Damage.Prototypes;
-using Content.Shared.Damage.Systems;
 using Content.Shared.FixedPoint;
-using Content.Shared.Mobs.Components;
-using Content.Shared.Stunnable;
-using Content.Shared.Throwing;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Projectiles;
 using Content.Server.Weapons.Ranged.Systems;
 using Robust.Shared.Timing;
-using Robust.Shared.Prototypes;
-using System.Numerics;
 using System.Linq;
 
 namespace Content.Server._LP.Weapons;
@@ -29,13 +21,7 @@ namespace Content.Server._LP.Weapons;
 /// <summary>Resolves the three targeted Venator abilities on the server.</summary>
 public sealed partial class VenatorActionSystem : EntitySystem
 {
-    private static readonly ProtoId<DamageTypePrototype> PiercingDamageType = "Piercing";
-
     [Dependency] private VenatorSystem _venator = default!;
-    [Dependency] private DamageableSystem _damageable = default!;
-    [Dependency] private IPrototypeManager _prototypes = default!;
-    [Dependency] private SharedStunSystem _stun = default!;
-    [Dependency] private ThrowingSystem _throwing = default!;
     [Dependency] private GunSystem _guns = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private UserInterfaceSystem _uiSystem = default!;

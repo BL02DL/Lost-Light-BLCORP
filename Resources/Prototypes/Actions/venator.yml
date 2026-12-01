@@ -1,0 +1,42 @@
+- type: entity
+  parent: BaseAction
+  id: ActionVenatorConsecratingGrenade
+  name: Consecrating Grenade
+  description: Throw a consecrated explosive to the selected location.
+  components:
+  - type: Action
+    useDelay: 18
+    icon: { sprite: Objects/Weapons/Grenades/grenade.rsi, state: icon }
+  - type: TargetAction
+    range: 8
+  - type: WorldTargetAction
+    event: !type:VenatorGrenadeActionEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionVenatorGutshot
+  name: Gutshot
+  description: Fire a brutal close-range shot at the selected target.
+  components:
+  - type: Action
+    useDelay: 10
+    icon: { sprite: Objects/Weapons/Guns/Projectiles/arrows.rsi, state: tip }
+  - type: TargetAction
+    range: 5
+  - type: EntityTargetAction
+    event: !type:VenatorGutshotActionEvent
+    canTargetSelf: false
+
+- type: entity
+  parent: BaseAction
+  id: ActionVenatorHexLinedSnapTrap
+  name: Hex-Lined Snap Trap
+  description: Place a hidden snare that roots the first living creature to trigger it.
+  components:
+  - type: Action
+    useDelay: 22
+    icon: { sprite: Objects/Weapons/Guns/Projectiles/arrows.rsi, state: tip }
+  - type: TargetAction
+    range: 7
+  - type: WorldTargetAction
+    event: !type:VenatorSnapTrapActionEvent

@@ -11,7 +11,7 @@ public sealed partial class VenatorCrossbowComponent : Component
     public int ShotsPerLoad = 3;
 
     [DataField]
-    public float ReloadCooldown = 160f;
+    public float ReloadCooldown = 0.8f;
 
     public int ShotsFired;
 

@@ -13,6 +13,8 @@ using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Robust.Shared.Physics.Events;
+using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Weapons.Ranged.Systems;
 
 namespace Content.Server._LP.Weapons;
 
@@ -25,13 +27,41 @@ public sealed class VenatorCrossbowSystem : EntitySystem
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly IPrototypeManager _prototypes = default!;
     [Dependency] private readonly DamageableSystem _damageable = default!;
+    [Dependency] private readonly SharedGunSystem _guns = default!;
     [Dependency] private readonly MobThresholdSystem _thresholds = default!;
 
     public override void Initialize()
     {
         base.Initialize();
         SubscribeLocalEvent<VenatorCrossbowComponent, AmmoShotEvent>(OnAmmoShot);
+        SubscribeLocalEvent<VenatorCrossbowComponent, ShotAttemptedEvent>(OnShotAttempted);
         SubscribeLocalEvent<VenatorBlessedStakeComponent, ProjectileHitEvent>(OnBlessedStakeHit);
+    }
+
+
+    private void OnShotAttempted(Entity<VenatorCrossbowComponent> ent, ref ShotAttemptedEvent args)
+    {
+        if (ent.Comp.ReloadAt is { } reloadAt && _timing.CurTime < reloadAt)
+            args.Cancel();
+    }
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+
+        var now = _timing.CurTime;
+        var query = EntityQueryEnumerator<VenatorCrossbowComponent>();
+        while (query.MoveNext(out var uid, out var crossbow))
+        {
+            if (crossbow.ReloadAt is not { } reloadAt || now < reloadAt)
+                continue;
+
+            crossbow.ShotsFired = 0;
+            crossbow.ReloadAt = null;
+
+            if (TryComp<BallisticAmmoProviderComponent>(uid, out var ammo))
+                _guns.RefillBallisticAmmo((uid, ammo));
+        }
     }
 
     private void OnAmmoShot(Entity<VenatorCrossbowComponent> ent, AmmoShotEvent args)

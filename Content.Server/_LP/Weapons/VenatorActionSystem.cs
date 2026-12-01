@@ -1,6 +1,7 @@
 using Content.Shared._LP.Venator;
 using Content.Shared._LP.Venator.Events;
 using Content.Shared._LP.Venator.Components;
+using Content.Shared._LP.Venator.Systems;
 using Content.Shared.Actions;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;

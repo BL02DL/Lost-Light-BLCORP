@@ -5,3 +5,8 @@ venator-hex-lined-snap-trap = Hex-Lined Snap Trap
 venator-ira-domini = Ira Domini
 venator-crossbow-name = Venator
 venator-crossbow-desc = A sanctified repeating crossbow. Its third stake carries the judgment of the faithful.
+
+venator-consecrating-grenade-desc = Throw a consecrated explosive that burns enemies and reduces incoming healing.
+venator-gutshot-desc = Fire a close-range blast that damages and knocks back a target.
+venator-hex-lined-snap-trap-desc = Place a hidden snare that damages, immobilizes, and reveals its first victim.
+venator-ira-domini-desc = Load three empowered stakes. The final stake is blessed and can execute weakened targets.

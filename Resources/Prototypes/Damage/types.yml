@@ -92,3 +92,9 @@
   armorCoefficientPrice: 1
   armorFlatPrice: 1
 
+# Pure damage used by the Venator's blessed Ira Domini stakes; armor does not mitigate it.
+- type: damageType
+  id: VenatorPure
+  name: damage-type-venator-pure
+  armorCoefficientPrice: 0
+  armorFlatPrice: 0

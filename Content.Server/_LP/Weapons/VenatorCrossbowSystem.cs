@@ -92,7 +92,7 @@ public sealed class VenatorCrossbowSystem : EntitySystem
         }
 
         TryCompleteReload(ent.Owner);
-        if (!TryFireStake(ent.Owner, out _, out _)
+        if (!TryFireStake(ent.Owner, out _, out _))
             return;
 
         var empowered = false;

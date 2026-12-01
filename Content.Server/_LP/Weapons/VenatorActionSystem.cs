@@ -23,6 +23,8 @@ using Robust.Shared.Map;
 using Robust.Shared.Physics.Events;
 using System.Linq;
 using System.Numerics;
+using Robust.Server.Audio;
+using Robust.Shared.Audio;
 
 namespace Content.Server._LP.Weapons;
 
@@ -37,6 +39,7 @@ public sealed partial class VenatorActionSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private UserInterfaceSystem _uiSystem = default!;
+    [Dependency] private AudioSystem _audio = default!;
 
     public override void Initialize()
     {
@@ -105,12 +108,43 @@ public sealed partial class VenatorActionSystem : EntitySystem
         if (weapon == null || !TryConsume(args, VenatorAbility.HexLinedSnapTrap))
             return;
 
+        // Enforce a real-world trap cap, independent of the ability's regenerating charges.
+        var limit = TryComp<VenatorComponent>(weapon.Value, out var venator) &&
+                    venator.UnlockedUpgrades.Contains(VenatorUpgrade.SnapTrapCapacity) ? 3 : 2;
+        EntityUid? oldestTrap = null;
+        var oldestTime = TimeSpan.MaxValue;
+        var activeCount = 0;
+        var traps = EntityQueryEnumerator<VenatorSnapTrapComponent>();
+        while (traps.MoveNext(out var existingUid, out var existingTrap))
+        {
+            if (existingTrap.Weapon != weapon.Value || existingTrap.Consumed)
+                continue;
+
+            activeCount++;
+            if (existingTrap.PlacedAt < oldestTime)
+            {
+                oldestTime = existingTrap.PlacedAt;
+                oldestTrap = existingUid;
+            }
+        }
+
+        if (activeCount >= limit && oldestTrap is { } removeUid)
+        {
+            if (TryComp<VenatorSnapTrapComponent>(removeUid, out var oldTrap))
+                oldTrap.Consumed = true;
+            QueueDel(removeUid);
+        }
+
         var trap = Spawn("VenatorHexLinedSnapTrap", args.Target);
         if (TryComp<VenatorSnapTrapComponent>(trap, out var trapComp))
         {
             trapComp.Placer = args.Performer;
             trapComp.Weapon = weapon.Value;
+            trapComp.PlacedAt = _timing.CurTime;
         }
+
+        _audio.PlayPvs(new SoundPathSpecifier("/Audio/Items/snap.ogg"), trap);
+        UpdateUpgradeUi(weapon.Value);
     }
 
     private void OnGutshot(VenatorGutshotActionEvent args)
@@ -160,6 +194,13 @@ public sealed partial class VenatorActionSystem : EntitySystem
         // One deed for a successfully fired Gutshot, independent of pellet count.
         _venator.GrantUpgradePoint(ent.Comp.Weapon);
         UpdateUpgradeUi(ent.Comp.Weapon);
+
+        // Do not leave a spent cartridge inside the disposable one-shot weapon.
+        if (TryComp<BallisticAmmoProviderComponent>(ent.Owner, out var provider))
+        {
+            foreach (var casing in provider.Container.ContainedEntities.ToArray())
+                QueueDel(casing);
+        }
 
         // The Gutshot is a single-use ability weapon: consume the spawned
         // sawed-off after its one loaded shell has been fired.
@@ -224,7 +265,8 @@ public sealed partial class VenatorActionSystem : EntitySystem
             mob.CurrentState != MobState.Alive)
             return;
 
-        _stun.TryAddStunDuration(ent.Owner, TimeSpan.FromSeconds(1));
+        _stun.TryKnockdown(ent.Owner, TimeSpan.FromSeconds(1), force: true);
+        _stun.TryAddStunDuration(ent.Owner, TimeSpan.FromSeconds(0.35));
         ent.Comp.WallPinExpiresAt = TimeSpan.Zero;
     }
 
@@ -301,11 +343,28 @@ public sealed partial class VenatorActionSystem : EntitySystem
             !_uiSystem.HasUi(uid, VenatorUiKey.Key))
             return;
 
+        var trapCount = CountActiveTraps(uid);
+        var trapLimit = venator.UnlockedUpgrades.Contains(VenatorUpgrade.SnapTrapCapacity) ? 3 : 2;
         _uiSystem.SetUiState(uid, VenatorUiKey.Key, new VenatorUpgradeMenuState(
             venator.UpgradeLevel,
             venator.ProgressionGoodDeeds,
             venator.UpgradePoints,
-            venator.UnlockedUpgrades.ToList()));
+            venator.UnlockedUpgrades.ToList(),
+            trapCount,
+            trapLimit));
+    }
+
+    private int CountActiveTraps(EntityUid weapon)
+    {
+        var count = 0;
+        var query = EntityQueryEnumerator<VenatorSnapTrapComponent>();
+        while (query.MoveNext(out _, out var trap))
+        {
+            if (trap.Weapon == weapon && !trap.Consumed)
+                count++;
+        }
+
+        return count;
     }
 
     private bool TryConsume(BaseActionEvent args, VenatorAbility ability)

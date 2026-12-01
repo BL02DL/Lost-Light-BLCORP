@@ -28,3 +28,11 @@ public sealed partial class VenatorCrossbowComponent : Component
 public sealed partial class VenatorBlessedStakeComponent : Component
 {
 }
+
+/// <summary>Tracks the source Venator so a confirmed stake kill advances its progression.</summary>
+[RegisterComponent]
+public sealed partial class VenatorStakeComponent : Component
+{
+    public EntityUid Weapon;
+    public bool KillAwarded;
+}

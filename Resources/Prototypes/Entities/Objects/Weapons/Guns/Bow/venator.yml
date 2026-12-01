@@ -34,11 +34,6 @@
   - type: BallisticAmmoProvider
     capacity: 3
     proto: VenatorStake
-  - type: BallisticAmmoSelfRefiller
-    autoRefillRate: 0.1
-    firingPausesAutoRefill: true
-    autoRefillPauseDuration: 160
-    ammoProto: VenatorStake
   - type: ContainerContainer
     containers:
       ballistic-ammo: !type:Container

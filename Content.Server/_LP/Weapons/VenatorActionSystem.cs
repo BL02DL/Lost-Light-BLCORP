@@ -194,14 +194,34 @@ public sealed class VenatorActionSystem : EntitySystem
         venator.IraDominiBlessed = false;
         venator.IraDominiStakeIndex = 0;
         venator.IraDominiExpiresAt = _timing.CurTime + TimeSpan.FromSeconds(15);
+        args.Handled = true;
+        args.Cooldown = venator.IraDominiReadyAt > _timing.CurTime
+            ? venator.IraDominiReadyAt - _timing.CurTime
+            : TimeSpan.Zero;
         Dirty(weapon, venator);
     }
 
     private bool TryConsume(BaseActionEvent args, VenatorAbility ability)
     {
-        if (Transform(args.Action.Owner).ParentUid is not { } weapon)
+        if (Transform(args.Action.Owner).ParentUid is not { } weapon ||
+            !_venator.TryBeginAbility(weapon, ability) ||
+            !TryComp<VenatorComponent>(weapon, out var venator))
             return false;
 
-        return _venator.TryBeginAbility(weapon, ability);
+        var (charges, readyAt) = ability switch
+        {
+            VenatorAbility.ConsecratingGrenade => (venator.ConsecratingGrenadeCharges, venator.ConsecratingGrenadeReadyAt),
+            VenatorAbility.Gutshot => (venator.GutshotCharges, venator.GutshotReadyAt),
+            VenatorAbility.HexLinedSnapTrap => (venator.SnapTrapCharges, venator.SnapTrapReadyAt),
+            VenatorAbility.IraDomini => (venator.IraDominiCharges, venator.IraDominiReadyAt),
+            _ => (0, TimeSpan.Zero),
+        };
+
+        args.Handled = true;
+        var remainingCooldown = readyAt - _timing.CurTime;
+        args.Cooldown = charges > 0 || remainingCooldown <= TimeSpan.Zero
+            ? TimeSpan.Zero
+            : remainingCooldown;
+        return true;
     }
 }

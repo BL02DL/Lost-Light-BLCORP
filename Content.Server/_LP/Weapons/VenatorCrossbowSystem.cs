@@ -94,8 +94,8 @@ public sealed class VenatorCrossbowSystem : EntitySystem
     }
 
     /// <summary>
-    /// Attempts to consume one stake. Returns its zero-based index and whether it is blessed.
-    /// The caller is responsible for spawning the projectile and applying hit effects.
+    /// Records one successful ballistic shot. Returns its zero-based magazine index and whether
+    /// the fired projectile should receive the blessed-stake finisher.
     /// </summary>
     public bool TryFireStake(EntityUid uid, out int stakeIndex, out bool blessed)
     {

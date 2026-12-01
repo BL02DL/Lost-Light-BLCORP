@@ -119,6 +119,10 @@
         - MobMask
         layer:
         - Opaque
+  - type: Stealth
+    lastVisibility: -1
+    minVisibility: -1
+    shimmerFrequency: 0
   - type: VenatorSnapTrap
     armDelay: 0.5
     rootDuration: 1.25

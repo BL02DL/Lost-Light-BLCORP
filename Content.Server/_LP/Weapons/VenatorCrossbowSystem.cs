@@ -17,6 +17,31 @@ public sealed class VenatorCrossbowSystem : EntitySystem
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly IPrototypeManager _prototypes = default!;
 
+    public override void Initialize()
+    {
+        base.Initialize();
+        SubscribeLocalEvent<VenatorCrossbowComponent, AmmoShotEvent>(OnAmmoShot);
+    }
+
+    private void OnAmmoShot(Entity<VenatorCrossbowComponent> ent, AmmoShotEvent args)
+    {
+        TryCompleteReload(ent.Owner);
+        if (!TryFireStake(ent.Owner, out _, out var blessed) || !blessed)
+            return;
+
+        var piercing = _prototypes.Index<DamageTypePrototype>("Piercing").ID;
+        foreach (var projectileUid in args.FiredProjectiles)
+        {
+            if (!TryComp<ProjectileComponent>(projectileUid, out var projectile))
+                continue;
+
+            projectile.Damage.DamageDict[piercing] =
+                projectile.Damage.DamageDict.GetValueOrDefault(piercing) + FixedPoint2.New(28);
+            AddComp<VenatorBlessedStakeComponent>(projectileUid);
+            Dirty(projectileUid, projectile);
+        }
+    }
+
     /// <summary>
     /// Attempts to consume one stake. Returns its zero-based index and whether it is blessed.
     /// The caller is responsible for spawning the projectile and applying hit effects.

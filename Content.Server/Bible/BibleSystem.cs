@@ -9,6 +9,7 @@ using Content.Shared.Clumsy; //Starlight
 using Content.Shared.Cluwne; //Starlight
 using Content.Server._Starlight.Bible; // Starlight
 using Content.Shared.Damage.Systems;
+using Content.Shared.Damage.Components;
 using Content.Shared.Ghost.Roles.Components;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Interaction;
@@ -244,6 +245,9 @@ namespace Content.Server.Bible
 
             string othersMessage;
             string selfMessage;
+            var damageBeforeHeal = TryComp<DamageableComponent>(args.Target.Value, out var damageableBefore)
+                ? _damageableSystem.GetTotalDamage((args.Target.Value, damageableBefore))
+                : default;
 
             if (_damageableSystem.TryChangeDamage(args.Target.Value, component.Damage, true, origin: uid))
             {
@@ -256,9 +260,15 @@ namespace Content.Server.Bible
                 if (component.HealingLightEffect.HasValue)
                     Spawn(component.HealingLightEffect.Value, new EntityCoordinates(args.Target.Value, default));
 
-                // Only an actual successful Bible heal grants Venator progression.
-                var venatorHealing = new VenatorBibleHealingEvent(args.User, args.Target.Value);
-                RaiseLocalEvent(ref venatorHealing);
+                // The damage system's bool result can be true for a non-empty healing
+                // packet even when the target had nothing to heal. Reward only a real
+                // reduction in total damage.
+                if (TryComp<DamageableComponent>(args.Target.Value, out var damageableAfter) &&
+                    _damageableSystem.GetTotalDamage((args.Target.Value, damageableAfter)) < damageBeforeHeal)
+                {
+                    var venatorHealing = new VenatorBibleHealingEvent(args.User, args.Target.Value);
+                    RaiseLocalEvent(ref venatorHealing);
+                }
             }
             else
             {

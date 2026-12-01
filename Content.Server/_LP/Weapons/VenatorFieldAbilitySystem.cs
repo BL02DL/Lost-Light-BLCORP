@@ -36,7 +36,7 @@ public sealed class VenatorFieldAbilitySystem : EntitySystem
 
     private void OnTrapCollide(Entity<VenatorSnapTrapComponent> ent, ref StartCollideEvent args)
     {
-        if (ent.Comp.Consumed || args.OtherEntity == ent.Owner)
+        if (ent.Comp.Consumed || args.OtherEntity == ent.Owner || args.OtherEntity == ent.Comp.Placer)
             return;
 
         if (!HasComp<MobStateComponent>(args.OtherEntity))

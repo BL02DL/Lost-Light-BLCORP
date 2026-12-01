@@ -43,7 +43,9 @@ public sealed class VenatorActionSystem : EntitySystem
         if (!TryConsume(args, VenatorAbility.HexLinedSnapTrap))
             return;
 
-        Spawn("VenatorHexLinedSnapTrap", args.Target);
+        var trap = Spawn("VenatorHexLinedSnapTrap", args.Target);
+        if (TryComp<VenatorSnapTrapComponent>(trap, out var trapComp))
+            trapComp.Placer = args.Performer;
     }
 
     private void OnGutshot(VenatorGutshotActionEvent args)

@@ -1,8 +1,8 @@
 - type: entity
   id: VenatorCrossbow
-  parent: BaseBow
+  parent: BaseItem
   name: Venator
-  description: A sanctified repeating crossbow, its three stakes are said to carry the judgment of the faithful.
+  description: A sanctified repeating crossbow. Its third stake carries the judgment of the faithful.
   components:
   - type: Sprite
     sprite: Objects/Weapons/Guns/Bow/bow.rsi
@@ -11,6 +11,16 @@
       map: [ base ]
   - type: Item
     size: Large
+  - type: Clothing
+    quickEquip: false
+    slots:
+    - Back
+    - suitStorage
+  - type: Wieldable
+    wieldSound:
+      path: /Audio/Items/bow_pull.ogg
+  - type: GunRequiresWield
+  - type: AmmoCounter
   - type: Gun
     minAngle: 0
     maxAngle: 2
@@ -19,16 +29,20 @@
     availableModes:
     - SemiAuto
     soundGunshot:
-      path: /Audio/Weapons/Guns/Gunshots/cannon.ogg
-  - type: ItemSlots
-    slots:
-      projectiles:
-        name: Blessed stakes
-        startingItem: VenatorStake
-        insertSound: /Audio/Weapons/Guns/Misc/arrow_nock.ogg
-        whitelist:
-          tags:
-          - Arrow
+      path: /Audio/Weapons/Guns/Gunshots/arrow.ogg
+    soundEmpty: null
+  - type: BallisticAmmoProvider
+    capacity: 3
+    proto: VenatorStake
+  - type: BallisticAmmoSelfRefiller
+    autoRefillRate: 0.1
+    firingPausesAutoRefill: true
+    autoRefillPauseDuration: 160
+    ammoProto: VenatorStake
+  - type: ContainerContainer
+    containers:
+      ballistic-ammo: !type:Container
+        ents: []
   - type: Venator
   - type: VenatorCrossbow
     shotsPerLoad: 3

@@ -67,6 +67,17 @@ public sealed class VenatorFieldAbilitySystem : EntitySystem
                 grenade.MaxTileIntensity,
                 user: null,
                 addLog: false);
+
+            // Lingering Consecration leaves a second, weaker blast at the grenade's
+            // detonation point after the initial explosion.
+            if (grenade.Lingering && !grenade.Detonated)
+            {
+                grenade.Detonated = true;
+                grenade.Intensity *= 0.55f;
+                grenade.DetonateAt = now + TimeSpan.FromSeconds(2);
+                continue;
+            }
+
             QueueDel(uid);
         }
 

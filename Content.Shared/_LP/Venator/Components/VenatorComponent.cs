@@ -38,6 +38,9 @@ public sealed partial class VenatorComponent : Component
     public bool IraDominiBlessed;
 
     [DataField, AutoNetworkedField]
+    public TimeSpan IraDominiExpiresAt;
+
+    [DataField, AutoNetworkedField]
     public int IraDominiStakeIndex;
 
     [DataField, AutoNetworkedField]

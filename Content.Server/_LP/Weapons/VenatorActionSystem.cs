@@ -55,7 +55,12 @@ public sealed class VenatorActionSystem : EntitySystem
             if (venator.UnlockedUpgrades.Contains(VenatorUpgrade.ConsecratingBlast))
                 grenadeComp.Intensity += 10f;
 
-            grenadeComp.Lingering = venator.UnlockedUpgrades.Contains(VenatorUpgrade.LingeringConsecration);
+            grenadeComp.Thrower = args.Performer;
+            if (venator.UnlockedUpgrades.Contains(VenatorUpgrade.LingeringConsecration))
+            {
+                grenadeComp.BurnRadius += 1.5f;
+                grenadeComp.BurnDuration += TimeSpan.FromSeconds(1);
+            }
         }
 
         _throwing.TryThrow(grenade, args.Target, baseThrowSpeed: 12f, user: args.Performer, pushbackRatio: 0f);

@@ -108,14 +108,14 @@ public sealed class VenatorCrossbowSystem : EntitySystem
         var blessed = false;
         if (TryComp<VenatorComponent>(ent.Owner, out var venator) &&
             venator.IraDominiLoaded &&
-            venator.IraDominiCharges > 0)
+            venator.IraDominiStakesRemaining > 0)
         {
             empowered = true;
-            blessed = venator.IraDominiCharges == 1;
-            venator.IraDominiCharges--;
+            blessed = venator.IraDominiStakesRemaining == 1;
+            venator.IraDominiStakesRemaining--;
             venator.IraDominiStakeIndex++;
             venator.IraDominiBlessed = blessed;
-            if (venator.IraDominiCharges <= 0)
+            if (venator.IraDominiStakesRemaining <= 0)
                 venator.IraDominiLoaded = false;
 
             Dirty(ent.Owner, venator);

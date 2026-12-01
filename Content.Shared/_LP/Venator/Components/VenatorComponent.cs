@@ -13,6 +13,12 @@ public sealed partial class VenatorComponent : Component
     public int UpgradeLevel;
 
     [DataField, AutoNetworkedField]
+    public int UpgradePoints;
+
+    [DataField, AutoNetworkedField]
+    public HashSet<VenatorUpgrade> UnlockedUpgrades = new();
+
+    [DataField, AutoNetworkedField]
     public int ConsecratingGrenadeCharges = 1;
 
     [DataField, AutoNetworkedField]

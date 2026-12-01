@@ -36,6 +36,9 @@ public sealed partial class VenatorSnapTrapComponent : Component
 
     [DataField]
     public bool Consumed;
+
+    [DataField]
+    public EntityUid? Placer;
     
     public TimeSpan ExpiresAt;
 }

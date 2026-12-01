@@ -101,6 +101,8 @@ public sealed class VenatorSystem : EntitySystem
             return false;
 
         venator.UpgradeLevel = next;
+        venator.ConsecratingGrenadeCharges = Math.Min(venator.ConsecratingGrenadeCharges, GetMaxCharges(VenatorAbility.ConsecratingGrenade, next));
+        venator.SnapTrapCharges = Math.Min(venator.SnapTrapCharges, GetMaxCharges(VenatorAbility.HexLinedSnapTrap, next));
         Dirty(uid, venator);
         return true;
     }

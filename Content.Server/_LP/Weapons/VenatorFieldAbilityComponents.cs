@@ -60,6 +60,9 @@ public sealed partial class VenatorSnapTrapComponent : Component
 
     public TimeSpan ArmedAt;
 
+    /// <summary>Placement time, used to remove the oldest trap when capacity is exceeded.</summary>
+    public TimeSpan PlacedAt;
+
     [DataField]
     public TimeSpan Lifetime = TimeSpan.FromSeconds(30);
 

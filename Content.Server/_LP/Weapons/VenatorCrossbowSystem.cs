@@ -90,7 +90,7 @@ public sealed partial class VenatorCrossbowSystem : EntitySystem
             return;
 
         TryCompleteReload(ent.Owner);
-        if (!TryFireStake(ent.Owner, out _, out _))
+        if (!TryFireStake(ent.Owner))
             return;
 
         var empowered = false;
@@ -102,8 +102,6 @@ public sealed partial class VenatorCrossbowSystem : EntitySystem
             empowered = true;
             blessed = venator.IraDominiStakesRemaining == 1;
             venator.IraDominiStakesRemaining--;
-            venator.IraDominiStakeIndex++;
-            venator.IraDominiBlessed = blessed;
             if (venator.IraDominiStakesRemaining <= 0)
                 venator.IraDominiLoaded = false;
 
@@ -166,15 +164,9 @@ public sealed partial class VenatorCrossbowSystem : EntitySystem
             args.Damage.DamageDict.GetValueOrDefault(holy) + executeDamage;
     }
 
-    /// <summary>
-    /// Records one successful ballistic shot. Returns its zero-based magazine index and whether
-    /// the fired projectile should receive the blessed-stake finisher.
-    /// </summary>
-    public bool TryFireStake(EntityUid uid, out int stakeIndex, out bool blessed)
+    /// <summary>Records one successful ballistic shot in the three-stake magazine.</summary>
+    public bool TryFireStake(EntityUid uid)
     {
-        stakeIndex = -1;
-        blessed = false;
-
         if (!TryComp<VenatorCrossbowComponent>(uid, out var crossbow))
             return false;
 
@@ -185,9 +177,7 @@ public sealed partial class VenatorCrossbowSystem : EntitySystem
         if (crossbow.ShotsFired >= crossbow.ShotsPerLoad)
             return false;
 
-        stakeIndex = crossbow.ShotsFired;
         crossbow.ShotsFired++;
-        blessed = false;
 
         if (crossbow.ShotsFired >= crossbow.ShotsPerLoad)
         {

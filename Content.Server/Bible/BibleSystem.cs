@@ -4,6 +4,7 @@ using Content.Server.Popups;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Actions;
 using Content.Shared.Bible;
+using Content.Shared._LP.Venator.Events;
 using Content.Shared.Clumsy; //Starlight
 using Content.Shared.Cluwne; //Starlight
 using Content.Server._Starlight.Bible; // Starlight
@@ -254,6 +255,10 @@ namespace Content.Server.Bible
 
                 if (component.HealingLightEffect.HasValue)
                     Spawn(component.HealingLightEffect.Value, new EntityCoordinates(args.Target.Value, default));
+
+                // Only an actual successful Bible heal grants Venator progression.
+                var venatorHealing = new VenatorBibleHealingEvent(args.User, args.Target.Value);
+                RaiseLocalEvent(ref venatorHealing);
             }
             else
             {

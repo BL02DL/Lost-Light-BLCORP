@@ -46,3 +46,4 @@ venator-upgrade-iradominipiercing-desc = Увеличивает физическ
 venator-upgrade-blessedreload-desc = Сокращает перезарядку Ira Domini на 15 секунд.
 venator-upgrade-snaptrapcapacity-desc = Увеличивает максимальное количество зарядов ловушки на один.
 venator-upgrade-iradominiexecution-desc = Все три кола Ira Domini получают благословение и эффект казни.
+damage-type-venator-pure = Чистый урон Венатора

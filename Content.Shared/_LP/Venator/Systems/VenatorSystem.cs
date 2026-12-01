@@ -96,13 +96,59 @@ public sealed class VenatorSystem : EntitySystem
         if (next == venator.UpgradeLevel)
             return false;
 
+        var oldGrenadeMax = GetMaxCharges(VenatorAbility.ConsecratingGrenade, venator.UpgradeLevel);
+        var oldTrapMax = GetMaxCharges(VenatorAbility.HexLinedSnapTrap, venator.UpgradeLevel);
         venator.UpgradeLevel = next;
-        venator.ConsecratingGrenadeCharges = Math.Min(venator.ConsecratingGrenadeCharges, GetMaxCharges(VenatorAbility.ConsecratingGrenade, next));
-        venator.SnapTrapCharges = Math.Min(venator.SnapTrapCharges, GetMaxCharges(VenatorAbility.HexLinedSnapTrap, next));
+        var newGrenadeMax = GetMaxCharges(VenatorAbility.ConsecratingGrenade, next);
+        var newTrapMax = GetMaxCharges(VenatorAbility.HexLinedSnapTrap, next);
+        venator.ConsecratingGrenadeCharges = Math.Min(newGrenadeMax, venator.ConsecratingGrenadeCharges + Math.Max(0, newGrenadeMax - oldGrenadeMax));
+        venator.SnapTrapCharges = Math.Min(newTrapMax, venator.SnapTrapCharges + Math.Max(0, newTrapMax - oldTrapMax));
         Dirty(uid, venator);
         return true;
     }
 
+
+
+    /// <summary>Adds one progression point to the weapon.</summary>
+    public bool GrantUpgradePoint(EntityUid uid, int amount = 1)
+    {
+        if (amount <= 0 || !TryComp<VenatorComponent>(uid, out var venator))
+            return false;
+
+        venator.UpgradePoints = Math.Min(venator.UpgradePoints + amount, 9);
+        Dirty(uid, venator);
+        return true;
+    }
+
+    /// <summary>
+    /// Purchases an upgrade node if its rank requirement is met and a point is available.
+    /// Rank 1/2/3 are the three upgrade tiers; each node can only be purchased once.
+    /// </summary>
+    public bool TryPurchaseUpgrade(EntityUid uid, VenatorUpgrade upgrade)
+    {
+        if (!TryComp<VenatorComponent>(uid, out var venator) ||
+            venator.UpgradePoints <= 0 ||
+            venator.UnlockedUpgrades.Contains(upgrade))
+            return false;
+
+        var requiredRank = upgrade switch
+        {
+            VenatorUpgrade.ConsecratingBlast or VenatorUpgrade.GutshotImpact or
+                VenatorUpgrade.SnapTrapCapacity or VenatorUpgrade.IraDominiPiercing => 1,
+            VenatorUpgrade.LingeringConsecration or VenatorUpgrade.WallPin or
+                VenatorUpgrade.SnapTrapReveal or VenatorUpgrade.IraDominiExecution => 2,
+            VenatorUpgrade.BlessedReload => 3,
+            _ => int.MaxValue,
+        };
+
+        if (venator.UpgradeLevel < requiredRank)
+            return false;
+
+        venator.UpgradePoints--;
+        venator.UnlockedUpgrades.Add(upgrade);
+        Dirty(uid, venator);
+        return true;
+    }
 
     private static bool TryConsumeCharge(
         VenatorAbility ability,

@@ -9,6 +9,9 @@ using Content.Shared.Damage.Systems;
 using Content.Shared.FixedPoint;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
+using Robust.Shared.Map;
+using System.Numerics;
+using System.Linq;
 
 namespace Content.Server._LP.Weapons;
 
@@ -23,6 +26,7 @@ public sealed class VenatorFieldAbilitySystem : EntitySystem
     [Dependency] private readonly SharedStunSystem _stun = default!;
     [Dependency] private readonly DamageableSystem _damageable = default!;
     [Dependency] private readonly IPrototypeManager _prototypes = default!;
+    [Dependency] private readonly SharedTransformSystem _transform = default!;
 
     public override void Initialize()
     {
@@ -30,6 +34,7 @@ public sealed class VenatorFieldAbilitySystem : EntitySystem
         SubscribeLocalEvent<VenatorGrenadeComponent, MapInitEvent>(OnGrenadeMapInit);
         SubscribeLocalEvent<VenatorSnapTrapComponent, MapInitEvent>(OnTrapMapInit);
         SubscribeLocalEvent<VenatorSnapTrapComponent, StartCollideEvent>(OnTrapCollide);
+        SubscribeLocalEvent<VenatorBurningComponent, DamageModifyEvent>(OnBurningDamageModify);
     }
 
     private void OnGrenadeMapInit(Entity<VenatorGrenadeComponent> ent, ref MapInitEvent args)
@@ -41,6 +46,43 @@ public sealed class VenatorFieldAbilitySystem : EntitySystem
     {
         ent.Comp.ArmedAt = _timing.CurTime + ent.Comp.ArmDelay;
         ent.Comp.ExpiresAt = _timing.CurTime + ent.Comp.Lifetime;
+    }
+
+    private void OnBurningDamageModify(Entity<VenatorBurningComponent> ent, ref DamageModifyEvent args)
+    {
+        if (!args.CanHeal)
+            return;
+
+        // Negative damage values represent healing. Burning targets receive only 70%
+        // of incoming healing while the debuff remains active.
+        foreach (var type in args.Damage.DamageDict.Keys.ToArray())
+        {
+            var amount = args.Damage.DamageDict[type];
+            if (amount < FixedPoint2.Zero)
+                args.Damage.DamageDict[type] = amount * FixedPoint2.New(0.7);
+        }
+    }
+
+    private void ApplyConsecratingBurn(EntityUid grenadeUid, VenatorGrenadeComponent grenade)
+    {
+        var center = _transform.GetMapCoordinates(grenadeUid);
+        var radiusSquared = grenade.BurnRadius * grenade.BurnRadius;
+        var query = EntityQueryEnumerator<MobStateComponent, DamageableComponent>();
+        while (query.MoveNext(out var targetUid, out var mob, out _))
+        {
+            if (mob.CurrentState != MobState.Alive || targetUid == grenade.Thrower)
+                continue;
+
+            var target = _transform.GetMapCoordinates(targetUid);
+            if (target.MapId != center.MapId ||
+                Vector2.DistanceSquared(center.Position, target.Position) > radiusSquared)
+                continue;
+
+            var burning = EnsureComp<VenatorBurningComponent>(targetUid);
+            burning.ExpiresAt = _timing.CurTime + grenade.BurnDuration;
+            burning.NextDamageAt = _timing.CurTime + TimeSpan.FromSeconds(1);
+            burning.DamagePerTick = grenade.BurnDamagePerSecond;
+        }
     }
 
     private void OnTrapCollide(Entity<VenatorSnapTrapComponent> ent, ref StartCollideEvent args)
@@ -72,6 +114,7 @@ public sealed class VenatorFieldAbilitySystem : EntitySystem
             if (now < grenade.DetonateAt)
                 continue;
 
+            ApplyConsecratingBurn(uid, grenade);
             _explosions.QueueExplosion(
                 uid,
                 grenade.ExplosionType,
@@ -81,17 +124,25 @@ public sealed class VenatorFieldAbilitySystem : EntitySystem
                 user: null,
                 addLog: false);
 
-            // Lingering Consecration leaves a second, weaker blast at the grenade's
-            // detonation point after the initial explosion.
-            if (grenade.Lingering && !grenade.Detonated)
+            QueueDel(uid);
+        }
+
+        var burningTargets = EntityQueryEnumerator<VenatorBurningComponent>();
+        var holy = _prototypes.Index<DamageTypePrototype>("Holy");
+        while (burningTargets.MoveNext(out var burningUid, out var burning))
+        {
+            if (now >= burning.ExpiresAt)
             {
-                grenade.Detonated = true;
-                grenade.Intensity *= 0.55f;
-                grenade.DetonateAt = now + TimeSpan.FromSeconds(2);
+                RemComp<VenatorBurningComponent>(burningUid);
                 continue;
             }
 
-            QueueDel(uid);
+            if (now < burning.NextDamageAt)
+                continue;
+
+            _damageable.TryChangeDamage(burningUid,
+                new DamageSpecifier(holy, FixedPoint2.New(burning.DamagePerTick)));
+            burning.NextDamageAt = now + TimeSpan.FromSeconds(1);
         }
 
         var revealedTargets = EntityQueryEnumerator<VenatorRevealedComponent>();

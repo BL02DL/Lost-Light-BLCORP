@@ -13,6 +13,9 @@ public sealed partial class VenatorCrossbowComponent : Component
     [DataField]
     public float ReloadCooldown = 0.8f;
 
+    public EntityUid? LastShooter;
+    public TimeSpan LastShotAt;
+
     public int ShotsFired;
 
     public TimeSpan? ReloadAt;

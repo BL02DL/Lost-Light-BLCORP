@@ -1,4 +1,3 @@
-using Robust.Shared.GameStates;
 
 namespace Content.Server._LP.Weapons;
 

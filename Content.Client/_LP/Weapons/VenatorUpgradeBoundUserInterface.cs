@@ -85,6 +85,7 @@ public sealed class VenatorUpgradeWindow : DefaultWindow
                 var button = new Button
                 {
                     Text = owned ? Loc.GetString("venator-upgrade-owned", ("upgrade", name)) : Loc.GetString("venator-upgrade-entry", ("upgrade", name), ("rank", rank)),
+                    ToolTip = Loc.GetString($"venator-upgrade-{upgrade.ToString().ToLowerInvariant()}-desc"),
                     Disabled = owned || state.Points <= 0 || state.Rank < rank,
                     HorizontalExpand = true,
                 };

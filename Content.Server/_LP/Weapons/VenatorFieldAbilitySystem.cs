@@ -176,6 +176,7 @@ public sealed partial class VenatorFieldAbilitySystem : EntitySystem
             QueueDel(uid);
         }
 
+        var holy = _prototypes.Index(HolyDamageType);
         var burningTargets = EntityQueryEnumerator<VenatorBurningComponent>();
         while (burningTargets.MoveNext(out var burningUid, out var burning))
         {

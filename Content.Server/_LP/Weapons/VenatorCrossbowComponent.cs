@@ -20,14 +20,9 @@ public sealed partial class VenatorCrossbowComponent : Component
 }
 
 /// <summary>
-/// Marks the final blessed stake. The hit system adds the low-health finisher.
+/// Marks the final Ira Domini projectile so its hit handler can apply the finisher.
 /// </summary>
 [RegisterComponent]
 public sealed partial class VenatorBlessedStakeComponent : Component
 {
-    [DataField]
-    public float ExecuteThreshold = 0.08f;
-
-    [DataField]
-    public float ExecuteBonusFraction = 0.08f;
 }

@@ -58,24 +58,36 @@ public sealed class VenatorUpgradeWindow : DefaultWindow
     {
         _summary.Text = Loc.GetString("venator-upgrade-menu-status", ("rank", state.Rank), ("deeds", state.GoodDeeds), ("points", state.Points));
         _entries.Children.Clear();
-        foreach (var upgrade in Upgrades)
+
+        for (var tier = 1; tier <= 3; tier++)
         {
-            var rank = upgrade switch
+            _entries.AddChild(new Label { Text = Loc.GetString($"venator-upgrade-rank-{tier}") });
+
+            foreach (var upgrade in Upgrades)
             {
-                VenatorUpgrade.ConsecratingBlast or VenatorUpgrade.GutshotImpact => 1,
-                VenatorUpgrade.LingeringConsecration or VenatorUpgrade.WallPin or VenatorUpgrade.SnapTrapReveal or VenatorUpgrade.IraDominiPiercing or VenatorUpgrade.BlessedReload => 2,
-                _ => 3,
-            };
-            var name = Loc.GetString($"venator-upgrade-{upgrade.ToString().ToLowerInvariant()}");
-            var owned = state.Unlocked.Contains(upgrade);
-            var button = new Button
-            {
-                Text = owned ? Loc.GetString("venator-upgrade-owned", ("upgrade", name)) : Loc.GetString("venator-upgrade-entry", ("upgrade", name), ("rank", rank)),
-                Disabled = owned || state.Points <= 0 || state.Rank < rank,
-                HorizontalExpand = true,
-            };
-            button.OnPressed += _ => purchase(upgrade);
-            _entries.AddChild(button);
+                var rank = GetRequiredRank(upgrade);
+                if (rank != tier)
+                    continue;
+
+                var name = Loc.GetString($"venator-upgrade-{upgrade.ToString().ToLowerInvariant()}");
+                var owned = state.Unlocked.Contains(upgrade);
+                var button = new Button
+                {
+                    Text = owned ? Loc.GetString("venator-upgrade-owned", ("upgrade", name)) : Loc.GetString("venator-upgrade-entry", ("upgrade", name), ("rank", rank)),
+                    Disabled = owned || state.Points <= 0 || state.Rank < rank,
+                    HorizontalExpand = true,
+                };
+                button.OnPressed += _ => purchase(upgrade);
+                _entries.AddChild(button);
+            }
         }
+    }
+
+    private static int GetRequiredRank(VenatorUpgrade upgrade) => upgrade switch
+    {
+        VenatorUpgrade.ConsecratingBlast or VenatorUpgrade.GutshotImpact => 1,
+        VenatorUpgrade.LingeringConsecration or VenatorUpgrade.WallPin or
+            VenatorUpgrade.SnapTrapReveal or VenatorUpgrade.IraDominiPiercing or VenatorUpgrade.BlessedReload => 2,
+        _ => 3,
     }
 }

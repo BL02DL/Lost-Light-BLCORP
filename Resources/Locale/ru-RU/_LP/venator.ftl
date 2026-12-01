@@ -35,3 +35,5 @@ venator-stake-desc = Тяжёлый болт, украшенный молитв�
 venator-upgrade-rank-1 = Ранг I — Начальные благословения
 venator-upgrade-rank-2 = Ранг II — Усиленные благословения
 venator-upgrade-rank-3 = Ранг III — Высшие благословения
+venator-gutshot-shell-name = Освящённый дробовой патрон
+venator-gutshot-shell-desc = Однозарядный патрон с шестью дробинами для обреза Венатора.

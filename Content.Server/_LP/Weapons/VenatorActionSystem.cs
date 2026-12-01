@@ -68,7 +68,7 @@ public sealed partial class VenatorActionSystem : EntitySystem
 
     private void OnGrenade(VenatorGrenadeActionEvent args)
     {
-        var weapon = FindHeldVenator(args.Performer);
+        var weapon = FindHeldVenator(args);
         if (weapon == null || !TryConsume(args, VenatorAbility.ConsecratingGrenade))
             return;
 
@@ -93,7 +93,7 @@ public sealed partial class VenatorActionSystem : EntitySystem
 
     private void OnSnapTrap(VenatorSnapTrapActionEvent args)
     {
-        var weapon = FindHeldVenator(args.Performer);
+        var weapon = FindHeldVenator(args);
         if (weapon == null || !TryConsume(args, VenatorAbility.HexLinedSnapTrap))
             return;
 
@@ -116,7 +116,7 @@ public sealed partial class VenatorActionSystem : EntitySystem
         var impactBonus = 0;
         var wallPinBonus = 0d;
         var revealedBonus = false;
-        var weapon = FindHeldVenator(args.Performer);
+        var weapon = FindHeldVenator(args);
         if (weapon != null && TryComp<VenatorComponent>(weapon.Value, out var venator))
         {
             if (venator.UnlockedUpgrades.Contains(VenatorUpgrade.GutshotImpact))
@@ -142,7 +142,7 @@ public sealed partial class VenatorActionSystem : EntitySystem
 
     private void OnIraDomini(VenatorIraDominiActionEvent args)
     {
-        var weapon = FindHeldVenator(args.Performer);
+        var weapon = FindHeldVenator(args);
         if (weapon == null || !TryComp<VenatorComponent>(weapon.Value, out var venator) ||
             !TryConsume(args, VenatorAbility.IraDomini))
             return;
@@ -152,7 +152,7 @@ public sealed partial class VenatorActionSystem : EntitySystem
             crossbow.ShotsFired = 0;
             crossbow.ReloadAt = null;
             if (TryComp<BallisticAmmoProviderComponent>(weapon.Value, out var ammo))
-                _guns.RefillBallisticAmmo((weapon, ammo));
+                _guns.RefillBallisticAmmo((weapon.Value, ammo));
         }
 
         if (venator.UnlockedUpgrades.Contains(VenatorUpgrade.BlessedReload))
@@ -175,10 +175,11 @@ public sealed partial class VenatorActionSystem : EntitySystem
         if (args.Action.Comp.Container is { } provider && HasComp<VenatorCrossbowComponent>(provider))
             return provider;
 
-        var performer = args.Performer;
-        // ItemActionGrant attaches action entities to the user. The action's parent is
-        // therefore the performer, not the item that granted it. Resolve the weapon
-        // from the performer's held-item children instead.
+        return FindHeldVenator(args.Performer);
+    }
+
+    private EntityUid? FindHeldVenator(EntityUid performer)
+    {
         foreach (var child in Transform(performer).ChildEntities)
         {
             if (HasComp<VenatorCrossbowComponent>(child) && HasComp<VenatorComponent>(child))
@@ -219,7 +220,7 @@ public sealed partial class VenatorActionSystem : EntitySystem
 
     private bool TryConsume(BaseActionEvent args, VenatorAbility ability)
     {
-        var weapon = FindHeldVenator(args.Performer);
+        var weapon = FindHeldVenator(args);
         if (weapon == null || !_venator.TryBeginAbility(weapon.Value, ability) ||
             !TryComp<VenatorComponent>(weapon.Value, out var venator))
             return false;

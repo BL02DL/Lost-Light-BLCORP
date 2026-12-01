@@ -1,5 +1,6 @@
 using Content.Shared.Explosion.EntitySystems;
 using Content.Shared._LP.Venator.Systems;
+using Content.Shared.UserInterface;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Robust.Shared.Physics.Events;
@@ -32,6 +33,7 @@ public sealed partial class VenatorFieldAbilitySystem : EntitySystem
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private VenatorSystem _venator = default!;
+    [Dependency] private UserInterfaceSystem _uiSystem = default!;
 
     public override void Initialize()
     {
@@ -91,9 +93,23 @@ public sealed partial class VenatorFieldAbilitySystem : EntitySystem
             if (!grenade.RewardGranted && grenade.Weapon is { } weapon)
             {
                 _venator.GrantUpgradePoint(weapon);
+                UpdateUpgradeUi(weapon);
                 grenade.RewardGranted = true;
             }
         }
+    }
+
+    private void UpdateUpgradeUi(EntityUid weapon)
+    {
+        if (!TryComp<VenatorComponent>(weapon, out var venator) ||
+            !_uiSystem.HasUi(weapon, VenatorUiKey.Key))
+            return;
+
+        _uiSystem.SetUiState(weapon, VenatorUiKey.Key, new VenatorUpgradeMenuState(
+            venator.UpgradeLevel,
+            venator.ProgressionGoodDeeds,
+            venator.UpgradePoints,
+            venator.UnlockedUpgrades.ToList()));
     }
 
     private void OnTrapCollide(Entity<VenatorSnapTrapComponent> ent, ref StartCollideEvent args)
@@ -113,6 +129,7 @@ public sealed partial class VenatorFieldAbilitySystem : EntitySystem
         revealed.ExpiresAt = _timing.CurTime + ent.Comp.RevealDuration;
         if (ent.Comp.Weapon is { } weapon)
             _venator.GrantUpgradePoint(weapon);
+        UpdateUpgradeUi(weapon);
         QueueDel(ent.Owner);
     }
 

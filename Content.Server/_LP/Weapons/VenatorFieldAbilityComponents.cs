@@ -94,3 +94,12 @@ public sealed partial class VenatorBurningComponent : Component
     [DataField]
     public float DamagePerTick = 10f;
 }
+
+
+/// <summary>Prevents one buckshot shell from stacking stagger and knockback six times.</summary>
+[RegisterComponent]
+public sealed partial class VenatorGutshotHitCooldownComponent : Component
+{
+    public TimeSpan KnockbackReadyAt;
+    public TimeSpan StunReadyAt;
+}

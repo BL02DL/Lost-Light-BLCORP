@@ -35,6 +35,8 @@ public sealed partial class VenatorGrenadeComponent : Component
     [DataField]
     public EntityUid? Weapon;
 
+    public bool RewardGranted;
+
     public TimeSpan DetonateAt;
 }
 

@@ -17,6 +17,46 @@ public sealed class VenatorSystem : EntitySystem
         base.Initialize();
     }
 
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+
+        var now = _timing.CurTime;
+        var query = EntityQueryEnumerator<VenatorComponent>();
+        while (query.MoveNext(out var uid, out var venator))
+        {
+            var changed = false;
+            changed |= RegenerateCharge(ref venator.ConsecratingGrenadeCharges,
+                ref venator.ConsecratingGrenadeReadyAt, GetMaxCharges(VenatorAbility.ConsecratingGrenade, venator.UpgradeLevel),
+                GetCooldown(VenatorAbility.ConsecratingGrenade, venator.UpgradeLevel), now);
+            changed |= RegenerateCharge(ref venator.GutshotCharges,
+                ref venator.GutshotReadyAt, GetMaxCharges(VenatorAbility.Gutshot, venator.UpgradeLevel),
+                GetCooldown(VenatorAbility.Gutshot, venator.UpgradeLevel), now);
+            var trapMaximum = GetMaxCharges(VenatorAbility.HexLinedSnapTrap, venator.UpgradeLevel) +
+                              (venator.UnlockedUpgrades.Contains(VenatorUpgrade.SnapTrapCapacity) ? 1 : 0);
+            changed |= RegenerateCharge(ref venator.SnapTrapCharges,
+                ref venator.SnapTrapReadyAt, trapMaximum,
+                GetCooldown(VenatorAbility.HexLinedSnapTrap, venator.UpgradeLevel), now);
+            changed |= RegenerateCharge(ref venator.IraDominiCharges,
+                ref venator.IraDominiReadyAt, GetMaxCharges(VenatorAbility.IraDomini, venator.UpgradeLevel),
+                GetCooldown(VenatorAbility.IraDomini, venator.UpgradeLevel), now);
+
+            if (changed)
+                Dirty(uid, venator);
+        }
+    }
+
+    private static bool RegenerateCharge(ref int charges, ref TimeSpan readyAt, int maximum,
+        TimeSpan cooldown, TimeSpan now)
+    {
+        if (charges >= maximum || readyAt == TimeSpan.Zero || now < readyAt)
+            return false;
+
+        charges++;
+        readyAt = charges >= maximum ? TimeSpan.Zero : readyAt + cooldown;
+        return true;
+    }
+
     /// <summary>
     /// Checks and starts an ability cooldown. Returns false while the ability is unavailable.
     /// This deliberately does not spawn projectiles or apply status effects; those belong
@@ -103,28 +143,6 @@ public sealed class VenatorSystem : EntitySystem
         var extraTrapCapacity = venator.UnlockedUpgrades.Contains(VenatorUpgrade.SnapTrapCapacity) ? 1 : 0;
         var oldTrapMax = GetMaxCharges(VenatorAbility.HexLinedSnapTrap, venator.UpgradeLevel) + extraTrapCapacity;
         venator.UpgradeLevel = next;
-
-        if (next >= 1)
-        {
-            venator.UnlockedUpgrades.Add(VenatorUpgrade.ConsecratingBlast);
-            venator.UnlockedUpgrades.Add(VenatorUpgrade.GutshotImpact);
-        }
-
-        if (next >= 2)
-        {
-            venator.UnlockedUpgrades.Add(VenatorUpgrade.LingeringConsecration);
-            venator.UnlockedUpgrades.Add(VenatorUpgrade.WallPin);
-            venator.UnlockedUpgrades.Add(VenatorUpgrade.SnapTrapReveal);
-            venator.UnlockedUpgrades.Add(VenatorUpgrade.IraDominiPiercing);
-            venator.UnlockedUpgrades.Add(VenatorUpgrade.BlessedReload);
-        }
-
-        if (next >= 3)
-        {
-            if (venator.UnlockedUpgrades.Add(VenatorUpgrade.SnapTrapCapacity))
-                venator.SnapTrapCharges++;
-            venator.UnlockedUpgrades.Add(VenatorUpgrade.IraDominiExecution);
-        }
 
         var newGrenadeMax = GetMaxCharges(VenatorAbility.ConsecratingGrenade, next);
         var newTrapMax = GetMaxCharges(VenatorAbility.HexLinedSnapTrap, next) + extraTrapCapacity;

@@ -13,6 +13,6 @@ public abstract partial class SharedGunSystem
         ent.Comp.UnspawnedCount = Math.Max(0, ent.Comp.Capacity - ent.Comp.Container.ContainedEntities.Count);
         DirtyField(ent.AsNullable(), nameof(BallisticAmmoProviderComponent.UnspawnedCount));
         UpdateBallisticAppearance(ent);
-        UpdateAmmoCount(ent);
+        UpdateAmmoCount(ent.Owner);
     }
 }

@@ -32,6 +32,11 @@ public sealed partial class VenatorGrenadeComponent : Component
     [DataField]
     public EntityUid? Thrower;
 
+    [DataField]
+    public EntityUid? Weapon;
+
+    public bool RewardGranted;
+
     public TimeSpan DetonateAt;
 }
 
@@ -63,6 +68,9 @@ public sealed partial class VenatorSnapTrapComponent : Component
 
     [DataField]
     public EntityUid? Placer;
+
+    [DataField]
+    public EntityUid? Weapon;
 
     public TimeSpan ExpiresAt;
 }

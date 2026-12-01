@@ -7,7 +7,7 @@ venator-crossbow-name = Venator
 venator-crossbow-desc = A sanctified repeating crossbow. Its third stake carries the judgment of the faithful.
 
 venator-consecrating-grenade-desc = Throw a consecrated explosive that burns enemies and reduces incoming healing.
-venator-gutshot-desc = Create a separate, single-shot sawed-off shotgun. It fires a real shotgun shell and remains in the world after spawning.
+venator-gutshot-desc = Create a disposable, single-shot sawed-off shotgun. It fires one real buckshot shell and disappears after firing.
 venator-hex-lined-snap-trap-desc = Place a hidden snare that damages, immobilizes, and reveals its first victim.
 venator-ira-domini-desc = Load three empowered stakes. The final stake is blessed and can execute weakened targets.
 
@@ -25,7 +25,7 @@ venator-examine-progression = Venator progression — rank: { $rank }/3; good de
 
 venator-upgrade-menu = Venator upgrades
 venator-upgrade-menu-desc = Open the Venator blessing and upgrade tree.
-venator-upgrade-menu-status = Rank: { $rank }/3 | Good deeds: { $deeds } | Points: { $points }
+venator-upgrade-menu-status = Rank: { $rank }/3 | Good deeds: { $deeds } | Points: { $points } | Traps: { $traps }/{ $trapLimit }
 venator-upgrade-entry = { $upgrade } (requires rank { $rank })
 venator-upgrade-owned = { $upgrade } — unlocked
 venator-gutshot-shotgun-name = Gutshot sawed-off
@@ -40,10 +40,10 @@ venator-gutshot-shell-desc = A single shell containing six buckshot pellets for 
 venator-upgrade-consecratingblast-desc = Increases the Consecrating Grenade's explosion intensity.
 venator-upgrade-gutshotimpact-desc = Increases Gutshot buckshot damage by 15%.
 venator-upgrade-lingeringconsecration-desc = Increases the radius and duration of the consecrated burn.
-venator-upgrade-wallpin-desc = If Gutshot knockback drives a target into a wall, it receives an additional stun.
+venator-upgrade-wallpin-desc = If Gutshot knockback drives a target into a wall, it is knocked down.
 venator-upgrade-snaptrapreveal-desc = Gutshot deals 30% more damage to targets revealed by the snap trap.
 venator-upgrade-iradominipiercing-desc = Increases the physical damage of empowered Ira Domini stakes by 65.
 venator-upgrade-blessedreload-desc = Reduces Ira Domini's cooldown by 15 seconds.
-venator-upgrade-snaptrapcapacity-desc = Increases the snap trap's maximum charges by one.
+venator-upgrade-snaptrapcapacity-desc = Increases the number of simultaneously deployed snap traps and their maximum charges by one.
 venator-upgrade-iradominiexecution-desc = All three Ira Domini stakes are blessed and gain the execution effect.
 damage-type-venator-pure = Venator pure damage

@@ -1,4 +1,5 @@
 using Content.Shared.Explosion.EntitySystems;
+using Content.Shared._LP.Venator.Systems;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Robust.Shared.Physics.Events;
@@ -30,6 +31,7 @@ public sealed partial class VenatorFieldAbilitySystem : EntitySystem
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private VenatorSystem _venator = default!;
 
     public override void Initialize()
     {
@@ -85,6 +87,12 @@ public sealed partial class VenatorFieldAbilitySystem : EntitySystem
             burning.ExpiresAt = _timing.CurTime + grenade.BurnDuration;
             burning.NextDamageAt = _timing.CurTime + TimeSpan.FromSeconds(1);
             burning.DamagePerTick = grenade.BurnDamagePerSecond;
+
+            if (!grenade.RewardGranted && grenade.Weapon is { } weapon)
+            {
+                _venator.GrantUpgradePoint(weapon);
+                grenade.RewardGranted = true;
+            }
         }
     }
 
@@ -103,6 +111,8 @@ public sealed partial class VenatorFieldAbilitySystem : EntitySystem
         _stun.TryAddStunDuration(args.OtherEntity, ent.Comp.RootDuration);
         var revealed = EnsureComp<VenatorRevealedComponent>(args.OtherEntity);
         revealed.ExpiresAt = _timing.CurTime + ent.Comp.RevealDuration;
+        if (ent.Comp.Weapon is { } weapon)
+            _venator.GrantUpgradePoint(weapon);
         QueueDel(ent.Owner);
     }
 

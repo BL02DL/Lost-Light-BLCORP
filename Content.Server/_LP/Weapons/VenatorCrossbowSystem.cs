@@ -1,3 +1,4 @@
+using Content.Shared._LP.Venator;
 using Content.Shared._LP.Venator.Components;
 using Robust.Shared.Timing;
 using Content.Shared.Weapons.Ranged.Events;
@@ -36,6 +37,11 @@ public sealed class VenatorCrossbowSystem : EntitySystem
         if (!TryFireStake(ent.Owner, out _, out var blessed) || !blessed)
             return;
 
+        var bonusDamage = 28;
+        if (TryComp<VenatorComponent>(ent.Owner, out var venator) &&
+            venator.UnlockedUpgrades.Contains(VenatorUpgrade.IraDominiPiercing))
+            bonusDamage += 20;
+
         var piercing = _prototypes.Index<DamageTypePrototype>("Piercing").ID;
         foreach (var projectileUid in args.FiredProjectiles)
         {
@@ -43,7 +49,7 @@ public sealed class VenatorCrossbowSystem : EntitySystem
                 continue;
 
             projectile.Damage.DamageDict[piercing] =
-                projectile.Damage.DamageDict.GetValueOrDefault(piercing) + FixedPoint2.New(28);
+                projectile.Damage.DamageDict.GetValueOrDefault(piercing) + FixedPoint2.New(bonusDamage);
             AddComp<VenatorBlessedStakeComponent>(projectileUid);
             Dirty(projectileUid, projectile);
         }
@@ -56,7 +62,14 @@ public sealed class VenatorCrossbowSystem : EntitySystem
             return;
 
         var piercing = _prototypes.Index<DamageTypePrototype>("Piercing");
-        var execution = new DamageSpecifier(piercing, FixedPoint2.New(100));
+        var executionDamage = 100;
+        if (TryComp<ProjectileComponent>(ent.Owner, out var projectile) &&
+            projectile.Shooter is { } shooter &&
+            TryComp<VenatorComponent>(projectile.Weapon ?? shooter, out var venator) &&
+            venator.UnlockedUpgrades.Contains(VenatorUpgrade.IraDominiExecution))
+            executionDamage = 160;
+
+        var execution = new DamageSpecifier(piercing, FixedPoint2.New(executionDamage));
         _damageable.TryChangeDamage(args.Target, execution, origin: ent.Owner);
     }
 
@@ -84,7 +97,14 @@ public sealed class VenatorCrossbowSystem : EntitySystem
         blessed = crossbow.ShotsFired == crossbow.ShotsPerLoad;
 
         if (blessed)
-            crossbow.ReloadAt = now + TimeSpan.FromSeconds(crossbow.ReloadCooldown);
+        {
+            var reloadSeconds = crossbow.ReloadCooldown;
+            if (TryComp<VenatorComponent>(uid, out var venator) &&
+                venator.UnlockedUpgrades.Contains(VenatorUpgrade.BlessedReload))
+                reloadSeconds *= 0.75f;
+
+            crossbow.ReloadAt = now + TimeSpan.FromSeconds(reloadSeconds);
+        }
 
         return true;
     }

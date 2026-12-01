@@ -1,0 +1,97 @@
+- type: entity
+  id: VenatorCrossbow
+  parent: BaseBow
+  name: Venator
+  description: A sanctified repeating crossbow, its three stakes are said to carry the judgment of the faithful.
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Bow/bow.rsi
+    layers:
+    - state: unwielded
+      map: [ base ]
+  - type: Item
+    size: Large
+  - type: Gun
+    minAngle: 0
+    maxAngle: 2
+    fireRate: 1
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/cannon.ogg
+  - type: ItemSlots
+    slots:
+      projectiles:
+        name: Blessed stakes
+        startingItem: VenatorStake
+        insertSound: /Audio/Weapons/Guns/Misc/arrow_nock.ogg
+        whitelist:
+          tags:
+          - Arrow
+  - type: Venator
+  - type: VenatorCrossbow
+    shotsPerLoad: 3
+    reloadCooldown: 160
+  - type: ItemActionGrant
+    actions:
+    - ActionVenatorConsecratingGrenade
+    - ActionVenatorGutshot
+    - ActionVenatorHexLinedSnapTrap
+
+- type: entity
+  id: VenatorStake
+  parent: BaseArrow
+  name: sanctified stake
+  description: A heavy bolt engraved with devotional markings.
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Projectiles/arrows.rsi
+    layers:
+    - state: tail
+      color: white
+    - state: rod
+      color: darkgray
+    - state: tip
+      color: gold
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 42
+
+- type: entity
+  id: VenatorConsecratingGrenade
+  parent: GrenadeBase
+  name: consecrating grenade
+  description: A compact explosive that releases a sanctified blast.
+  components:
+  - type: VenatorGrenade
+    fuse: 1.25
+    intensity: 18
+    slope: 2
+    maxTileIntensity: 3
+
+- type: entity
+  id: VenatorHexLinedSnapTrap
+  parent: BaseItem
+  name: hex-lined snap trap
+  description: A concealed snare etched with binding runes.
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Projectiles/arrows.rsi
+    layers:
+    - state: tip
+      color: darkred
+  - type: Fixtures
+    fixtures:
+      trap:
+        shape: !type:PhysShapeCircle
+          radius: 0.35
+        density: 15
+        mask:
+        - MobMask
+        layer:
+        - Opaque
+  - type: VenatorSnapTrap
+    rootDuration: 2.5
+    lifetime: 35

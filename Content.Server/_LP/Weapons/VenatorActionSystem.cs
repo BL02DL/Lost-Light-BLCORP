@@ -8,6 +8,7 @@ using Content.Shared.Explosion.EntitySystems;
 using Content.Shared.FixedPoint;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Stunnable;
+using Content.Shared.Throwing;
 using Robust.Shared.Physics.Events;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
@@ -21,6 +22,7 @@ public sealed class VenatorActionSystem : EntitySystem
     [Dependency] private readonly DamageableSystem _damageable = default!;
     [Dependency] private readonly IPrototypeManager _prototypes = default!;
     [Dependency] private readonly SharedStunSystem _stun = default!;
+    [Dependency] private readonly ThrowingSystem _throwing = default!;
 
     public override void Initialize()
     {
@@ -35,7 +37,8 @@ public sealed class VenatorActionSystem : EntitySystem
         if (!TryConsume(args, VenatorAbility.ConsecratingGrenade))
             return;
 
-        Spawn("VenatorConsecratingGrenade", args.Target);
+        var grenade = Spawn("VenatorConsecratingGrenade", Transform(args.Performer).Coordinates);
+        _throwing.TryThrow(grenade, args.Target, baseThrowSpeed: 12f, user: args.Performer, pushbackRatio: 0f);
     }
 
     private void OnSnapTrap(VenatorSnapTrapActionEvent args)

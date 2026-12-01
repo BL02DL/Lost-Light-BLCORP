@@ -18,6 +18,7 @@ using Content.Server.Weapons.Ranged.Systems;
 using Robust.Shared.Timing;
 using Robust.Shared.Prototypes;
 using System.Numerics;
+using System.Linq;
 
 namespace Content.Server._LP.Weapons;
 

@@ -1,5 +1,6 @@
 using Content.Shared._LP.Venator;
-using Content.Shared._LP.Venator.Components;\nusing Content.Shared._LP.Venator.Systems;
+using Content.Shared._LP.Venator.Components;
+using Content.Shared._LP.Venator.Systems;
 using Robust.Shared.Timing;
 using Robust.Shared.Localization;
 using Content.Shared.Weapons.Ranged.Events;

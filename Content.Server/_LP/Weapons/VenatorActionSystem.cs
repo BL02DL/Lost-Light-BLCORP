@@ -175,9 +175,11 @@ public sealed partial class VenatorActionSystem : EntitySystem
                 args.Damage.DamageDict[type] *= FixedPoint2.New(1.3);
         }
 
-        // Gutshot's buckshot physically knocks the victim away from the shooter.
+        // A shotgun shell produces several pellets. Throttle control effects per
+        // target so one shell cannot multiply its knockback and stun by pellet count.
+        var hitControl = EnsureComp<VenatorGutshotHitCooldownComponent>(args.Target);
         if (ent.Comp.Shooter is { } shooter && Exists(shooter) &&
-            Exists(args.Target))
+            _timing.CurTime >= hitControl.KnockbackReadyAt)
         {
             var shooterPosition = _transform.GetMapCoordinates(shooter);
             var targetPosition = _transform.GetMapCoordinates(args.Target);
@@ -188,14 +190,20 @@ public sealed partial class VenatorActionSystem : EntitySystem
                     _throwing.TryThrow(args.Target, Vector2.Normalize(direction),
                         baseThrowSpeed: 6f, user: shooter, pushbackRatio: 0f);
             }
+
+            hitControl.KnockbackReadyAt = _timing.CurTime + TimeSpan.FromSeconds(0.4);
         }
 
         // A close-range blast briefly staggers a hit target; Wall Pin greatly
-        // extends the stun, making the upgrade meaningful without scripted damage.
-        var stunDuration = venator.UnlockedUpgrades.Contains(VenatorUpgrade.WallPin)
-            ? TimeSpan.FromSeconds(1.0)
-            : TimeSpan.FromSeconds(0.35);
-        _stun.TryAddStunDuration(args.Target, stunDuration);
+        // extends the stun. Only the first pellet in a shell applies the stagger.
+        if (_timing.CurTime >= hitControl.StunReadyAt)
+        {
+            var stunDuration = venator.UnlockedUpgrades.Contains(VenatorUpgrade.WallPin)
+                ? TimeSpan.FromSeconds(1.0)
+                : TimeSpan.FromSeconds(0.35);
+            _stun.TryAddStunDuration(args.Target, stunDuration);
+            hitControl.StunReadyAt = _timing.CurTime + stunDuration;
+        }
     }
 
     private void OnIraDomini(VenatorIraDominiActionEvent args)

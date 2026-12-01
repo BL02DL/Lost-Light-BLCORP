@@ -267,7 +267,7 @@ namespace Content.Server.Bible
                     _damageableSystem.GetTotalDamage((args.Target.Value, damageableAfter)) < damageBeforeHeal)
                 {
                     var venatorHealing = new VenatorBibleHealingEvent(args.User, args.Target.Value);
-                    RaiseLocalEvent(ref venatorHealing);
+                    RaiseLocalEvent(venatorHealing);
                 }
             }
             else

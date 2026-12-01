@@ -96,5 +96,5 @@
 - type: damageType
   id: VenatorPure
   name: damage-type-venator-pure
-  armorCoefficientPrice: 0
-  armorFlatPrice: 0
+  armorCoefficientPrice: 1
+  armorFlatPrice: 1

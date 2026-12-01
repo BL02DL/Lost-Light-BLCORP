@@ -43,8 +43,9 @@ public sealed class VenatorSystem : EntitySystem
                 break;
 
             case VenatorAbility.HexLinedSnapTrap:
+                var extraTrapCapacity = venator.UnlockedUpgrades.Contains(VenatorUpgrade.SnapTrapCapacity) ? 1 : 0;
                 if (!TryConsumeCharge(ability, venator.UpgradeLevel, now,
-                        ref venator.SnapTrapCharges, ref venator.SnapTrapReadyAt))
+                        ref venator.SnapTrapCharges, ref venator.SnapTrapReadyAt, extraTrapCapacity))
                     return false;
                 break;
 
@@ -77,7 +78,8 @@ public sealed class VenatorSystem : EntitySystem
                 venator.GutshotCharges = Math.Min(venator.GutshotCharges + amount, GetMaxCharges(ability, venator.UpgradeLevel));
                 break;
             case VenatorAbility.HexLinedSnapTrap:
-                venator.SnapTrapCharges = Math.Min(venator.SnapTrapCharges + amount, GetMaxCharges(ability, venator.UpgradeLevel));
+                var trapMaximum = GetMaxCharges(ability, venator.UpgradeLevel) + (venator.UnlockedUpgrades.Contains(VenatorUpgrade.SnapTrapCapacity) ? 1 : 0);
+                venator.SnapTrapCharges = Math.Min(venator.SnapTrapCharges + amount, trapMaximum);
                 break;
             case VenatorAbility.IraDomini:
                 venator.IraDominiCharges = Math.Min(venator.IraDominiCharges + amount, GetMaxCharges(ability, venator.UpgradeLevel));
@@ -147,6 +149,8 @@ public sealed class VenatorSystem : EntitySystem
 
         venator.UpgradePoints--;
         venator.UnlockedUpgrades.Add(upgrade);
+        if (upgrade == VenatorUpgrade.SnapTrapCapacity)
+            venator.SnapTrapCharges = Math.Min(venator.SnapTrapCharges + 1, GetMaxCharges(VenatorAbility.HexLinedSnapTrap, venator.UpgradeLevel) + 1);
         Dirty(uid, venator);
         return true;
     }
@@ -156,13 +160,14 @@ public sealed class VenatorSystem : EntitySystem
         int upgradeLevel,
         TimeSpan now,
         ref int charges,
-        ref TimeSpan readyAt)
+        ref TimeSpan readyAt,
+        int extraMaximum = 0)
     {
         if (now < readyAt)
             return false;
 
         // Charges regenerate one at a time when the ability cooldown expires.
-        var maximum = GetMaxCharges(ability, upgradeLevel);
+        var maximum = GetMaxCharges(ability, upgradeLevel) + extraMaximum;
         if (charges < maximum)
             charges++;
 

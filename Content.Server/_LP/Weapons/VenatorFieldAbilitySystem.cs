@@ -92,12 +92,8 @@ public sealed partial class VenatorFieldAbilitySystem : EntitySystem
             burning.NextDamageAt = _timing.CurTime + TimeSpan.FromSeconds(1);
             burning.DamagePerTick = grenade.BurnDamagePerSecond;
 
-            if (!grenade.RewardGranted && grenade.Weapon is { } weapon)
-            {
-                _venator.GrantUpgradePoint(weapon);
-                UpdateUpgradeUi(weapon);
-                grenade.RewardGranted = true;
-            }
+            // Offensive damage is not a good deed; progression is awarded for
+            // successful Bible healing in VenatorActionSystem instead.
         }
     }
 
@@ -129,11 +125,7 @@ public sealed partial class VenatorFieldAbilitySystem : EntitySystem
         _stun.TryAddStunDuration(args.OtherEntity, ent.Comp.RootDuration);
         var revealed = EnsureComp<VenatorRevealedComponent>(args.OtherEntity);
         revealed.ExpiresAt = _timing.CurTime + ent.Comp.RevealDuration;
-        if (ent.Comp.Weapon is { } weapon)
-        {
-            _venator.GrantUpgradePoint(weapon);
-            UpdateUpgradeUi(weapon);
-        }
+        // Trapping or damaging an enemy is not a good deed and grants no progression.
         QueueDel(ent.Owner);
     }
 

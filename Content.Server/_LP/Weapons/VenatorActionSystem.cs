@@ -6,6 +6,7 @@ using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
 using Content.Shared.Examine;
 using Content.Shared.UserInterface;
+using Robust.Server.GameObjects;
 using Robust.Shared.Localization;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
@@ -52,12 +53,11 @@ public sealed partial class VenatorActionSystem : EntitySystem
 
     private void OnBibleHealing(VenatorBibleHealingEvent args)
     {
-        var weapon = FindHeldVenator(args.Performer);
-        if (weapon != null)
-        {
-            _venator.GrantUpgradePoint(weapon.Value);
-            UpdateUpgradeUi(weapon.Value);
-        }
+        if (FindHeldVenator(args.Performer) is not { } weapon)
+            return;
+
+        _venator.GrantUpgradePoint(weapon);
+        UpdateUpgradeUi(weapon);
     }
 
     private void OnExamineVenator(Entity<VenatorComponent> ent, ref ExaminedEvent args)
@@ -199,13 +199,6 @@ public sealed partial class VenatorActionSystem : EntitySystem
 
                 return provider;
             }
-        }
-
-        // Fallback for hand layouts where the item is parented directly to the user.
-        foreach (var child in Transform(performer).ChildEntities)
-        {
-            if (HasComp<VenatorCrossbowComponent>(child) && HasComp<VenatorComponent>(child))
-                return child;
         }
 
         return null;

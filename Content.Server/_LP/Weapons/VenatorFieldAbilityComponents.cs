@@ -102,4 +102,5 @@ public sealed partial class VenatorGutshotHitCooldownComponent : Component
 {
     public TimeSpan KnockbackReadyAt;
     public TimeSpan StunReadyAt;
+    public TimeSpan WallPinExpiresAt;
 }
